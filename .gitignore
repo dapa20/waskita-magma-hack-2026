@@ -20,6 +20,10 @@ dist/
 # Data mentah hasil seed (bisa besar; jangan commit respons mentah API)
 data/seed/raw/
 data/seed/*.json
+# Seed terkompresi yang tidak dimuat load.py (ven, press release, rektek)
+data/seed/ven_*.json.gz
+data/seed/press_release_*.json.gz
+data/seed/rektek.json.gz
 data/cache/
 
 # OS / editor

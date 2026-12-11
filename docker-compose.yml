@@ -29,7 +29,29 @@ services:
         condition: service_healthy
     volumes:
       - ./data:/data
-    # Frontend (M2) dan Caddy (M3) ditambahkan saat layanan tersebut dibuat.
+      - ./frontend/dist:/frontend/dist:ro
+
+  # Caddy (M3) hanya dijalankan pada profil deploy:
+  #   docker compose --profile deploy up -d
+  # Backend menyajikan API dan UI React (dist) sekaligus, jadi Caddy hanya
+  # meneruskan semua trafik ke backend:8000.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: ["deploy"]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
 
 volumes:
   pgdata:
+  caddy_data:
+  caddy_config:

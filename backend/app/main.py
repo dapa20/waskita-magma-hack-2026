@@ -15,7 +15,7 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -81,21 +81,29 @@ app.add_middleware(ApiGuardMiddleware)
 STATIC_DIR = Path(__file__).parent / "static"
 DIST_DIR = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+if STATIC_DIR.is_dir():
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 if (DIST_DIR / "assets").is_dir():
     app.mount("/assets", StaticFiles(directory=DIST_DIR / "assets"), name="assets")
 
 
-def _spa_index() -> FileResponse:
-    """Sajikan UI React bila sudah dibangun; jika belum, dashboard HTML ringkas."""
+def _spa_index() -> Response:
+    """Sajikan UI React bila sudah dibangun; jika belum, halaman petunjuk build."""
     built = DIST_DIR / "index.html"
     if built.is_file():
         return FileResponse(built)
-    return FileResponse(STATIC_DIR / "index.html")
+    fallback = STATIC_DIR / "index.html"
+    if fallback.is_file():
+        return FileResponse(fallback)
+    return HTMLResponse(
+        "<h1>WASKITA</h1><p>UI belum dibangun. Jalankan "
+        "<code>cd frontend &amp;&amp; npm run build</code>.</p>",
+        status_code=503,
+    )
 
 
 @app.get("/", include_in_schema=False)
-def index() -> FileResponse:
+def index() -> Response:
     return _spa_index()
 
 
@@ -513,7 +521,7 @@ def sitrep(
 
 # SPA fallback: rute non-API (mis. /analog) tetap memuat UI React.
 @app.get("/{full_path:path}", include_in_schema=False)
-def spa_fallback(full_path: str) -> FileResponse:
+def spa_fallback(full_path: str) -> Response:
     if full_path.startswith("api/"):
         from fastapi import HTTPException
 
