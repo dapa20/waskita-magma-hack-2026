@@ -1,0 +1,126 @@
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { NavLink, Route, Routes } from "react-router-dom";
+import { useApi } from "./api.js";
+import Ringkasan from "./pages/Ringkasan.jsx";
+import Analog from "./pages/Analog.jsx";
+import Dampak from "./pages/Dampak.jsx";
+import Sitrep from "./pages/Sitrep.jsx";
+import Laporan from "./pages/Laporan.jsx";
+
+const VolcanoContext = createContext({
+  code: "MER",
+  setCode: () => {},
+  volcanoes: [],
+});
+
+export function useVolcano() {
+  return useContext(VolcanoContext);
+}
+
+const NAV = [
+  { to: "/", label: "Ringkasan", end: true },
+  { to: "/analog", label: "Analog Engine" },
+  { to: "/dampak", label: "Impact Simulator" },
+  { to: "/sitrep", label: "Auto-SitRep" },
+  { to: "/laporan", label: "Laporan" },
+];
+
+export default function App() {
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem("waskita-theme") || "light"
+  );
+  const [code, setCode] = useState(
+    () => localStorage.getItem("waskita-volcano") || "MER"
+  );
+  const { data: volcanoData } = useApi("/api/volcanoes");
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("waskita-theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem("waskita-volcano", code);
+  }, [code]);
+
+  const volcanoes = volcanoData?.items || [];
+  const contextValue = useMemo(
+    () => ({ code, setCode, volcanoes }),
+    [code, volcanoes]
+  );
+
+  return (
+    <VolcanoContext.Provider value={contextValue}>
+      <div className="app">
+        <header className="topbar">
+          <div className="topbar-inner">
+            <div className="brand">
+              WASKITA
+              <small>Pendukung keputusan gunung api</small>
+            </div>
+            <nav className="nav">
+              {NAV.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) => (isActive ? "active" : "")}
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="topbar-actions">
+              {volcanoes.length > 0 && (
+                <select
+                  value={code}
+                  onChange={(event) => setCode(event.target.value)}
+                  aria-label="Pilih gunung api"
+                >
+                  {volcanoes.map((volcano) => (
+                    <option key={volcano.code} value={volcano.code}>
+                      {volcano.name || volcano.code}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <button
+                className="icon-btn"
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                title={theme === "dark" ? "Mode terang" : "Mode gelap"}
+                aria-label="Ubah tema"
+              >
+                {theme === "dark" ? "☀" : "☾"}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="page">
+          <Routes>
+            <Route path="/" element={<Ringkasan />} />
+            <Route path="/analog" element={<Analog />} />
+            <Route path="/dampak" element={<Dampak />} />
+            <Route path="/sitrep" element={<Sitrep />} />
+            <Route path="/laporan" element={<Laporan />} />
+            <Route path="*" element={<Ringkasan />} />
+          </Routes>
+        </main>
+
+        <footer className="footer">
+          <div className="footer-inner">
+            <span>
+              Sumber data: <strong>MAGMA Indonesia, PVMBG</strong> · Aplikasi ini
+              <strong> bukan</strong> kanal peringatan resmi PVMBG. Selalu ikuti
+              informasi resmi Badan Geologi.
+            </span>
+            <span>
+              WASKITA · MAGMA API Hackathon 2026 · Alat bantu analisis, bukan alat
+              prediksi letusan.
+            </span>
+          </div>
+        </footer>
+      </div>
+    </VolcanoContext.Provider>
+  );
+}

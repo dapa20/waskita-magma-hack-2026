@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WASKITA · Ringkasan</title>
+<style>
+  :root{
+    --navy:#0E2442; --fire:#E8571F; --teal:#1B9AAA; --bg:#F1F5FA;
+    --l1:#1A9A55; --l2:#F5C518; --l3:#F58A1F; --l4:#E5383B;
+    --ink:#16202E; --muted:#5D6B7E; --line:#DCE5F0; --card:#FFFFFF;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg);color:var(--ink)}
+  header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header .brand{font-weight:700;letter-spacing:.14em;font-size:14px}
+  header .volc{font-size:15px;opacity:.9}
+  header .spacer{flex:1}
+  header a{color:#fff;opacity:.75;font-size:13px;text-decoration:none;border-bottom:1px dotted #fff}
+  main{max-width:1080px;margin:0 auto;padding:20px}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h2{margin:0 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .level{display:flex;align-items:center;gap:12px}
+  .dot{width:14px;height:14px;border-radius:50%;flex:none}
+  .level b{font-size:22px;line-height:1.2}
+  .small{font-size:13px;color:var(--muted)}
+  .big{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .chartwrap{overflow-x:auto}
+  .rec{white-space:pre-wrap;font-size:14px}
+  .banner{margin:16px 0 0;background:#FFF4E5;border:1px solid #F3C27A;color:#6B4708;
+          border-radius:12px;padding:10px 14px;font-size:13px}
+  footer{max-width:1080px;margin:0 auto;padding:8px 20px 40px;font-size:12px;color:var(--muted)}
+  .err{color:#B3261E;font-size:14px}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#EEF3F9;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">WASKITA</span>
+  <span class="volc" id="volcName">memuat…</span>
+  <span class="spacer"></span>
+  <a href="/docs">API docs</a>
+</header>
+
+<main>
+  <div class="grid">
+    <section class="card">
+      <h2>Tingkat aktivitas</h2>
+      <div class="level">
+        <span class="dot" id="levelDot" style="background:#ccc"></span>
+        <div>
+          <b id="levelLabel">—</b>
+          <div class="small" id="levelSince">—</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Gempa 24 jam terakhir</h2>
+      <div class="big" id="seismicTotal">—</div>
+      <div class="small" id="seismicMeta">—</div>
+    </section>
+
+    <section class="card">
+      <h2>Laporan terakhir</h2>
+      <div id="reportMeta" class="small">—</div>
+      <div class="small" id="reportVisual" style="margin-top:8px">—</div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Kegempaan 14 hari</h2>
+    <div class="chartwrap"><svg id="chart" width="100%" height="240" role="img" aria-label="Grafik kegempaan harian"></svg></div>
+    <div class="small" id="chartNote" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Rincian gempa 24 jam</h2>
+    <table>
+      <thead><tr><th>Jenis gempa</th><th style="text-align:right">Jumlah</th></tr></thead>
+      <tbody id="typeTable"><tr><td colspan="2" class="small">memuat…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Rekomendasi resmi terbaru</h2>
+    <p class="rec" id="rekomendasi">—</p>
+  </section>
+
+  <div class="banner" id="disclaimer">—</div>
+</main>
+
+<footer id="attribution">—</footer>
+
+<script>
+const LEVEL_COLORS = {1:"var(--l1)",2:"var(--l2)",3:"var(--l3)",4:"var(--l4)"};
+
+function fmtDate(iso){
+  if(!iso) return "—";
+  const d = new Date(iso + (iso.length===10 ? "T00:00:00" : ""));
+  return d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+}
+
+async function loadSummary(){
+  const r = await fetch("/api/summary");
+  if(!r.ok) throw new Error("Gagal memuat ringkasan ("+r.status+")");
+  const s = await r.json();
+
+  document.getElementById("volcName").textContent =
+    (s.volcano.name || s.volcano.code) + " · " + s.volcano.code;
+
+  const level = s.volcano.level;
+  document.getElementById("levelDot").style.background = LEVEL_COLORS[level] || "#ccc";
+  document.getElementById("levelLabel").textContent = s.volcano.level_label || "—";
+  document.getElementById("levelSince").textContent =
+    s.volcano.since_date ? "Berlaku sejak " + fmtDate(s.volcano.since_date) : "—";
+
+  const d = s.seismic_last_24h;
+  document.getElementById("seismicTotal").textContent = d.total ?? "—";
+  document.getElementById("seismicMeta").textContent =
+    (d.report_date ? fmtDate(d.report_date) : "—") +
+    (d.noticenumber ? " · laporan " + d.noticenumber.slice(8,10) + ":" + d.noticenumber.slice(10,12) : "") +
+    (d.complete ? "" : " · belum lengkap 24 jam");
+
+  const lr = s.latest_report;
+  document.getElementById("reportMeta").textContent =
+    lr.noticenumber ? "No. " + lr.noticenumber + " · " + fmtDate(lr.report_date) : "—";
+  document.getElementById("reportVisual").textContent = lr.visual || "—";
+  document.getElementById("rekomendasi").textContent = lr.rekomendasi || "—";
+
+  const tbody = document.getElementById("typeTable");
+  tbody.innerHTML = "";
+  if(!d.by_type || d.by_type.length === 0){
+    tbody.innerHTML = '<tr><td colspan="2" class="small">Tidak ada data.</td></tr>';
+  } else {
+    for(const row of d.by_type){
+      const tr = document.createElement("tr");
+      tr.innerHTML = '<td>' + row.quake_type + '</td><td class="num">' + row.count + '</td>';
+      tbody.appendChild(tr);
+    }
+  }
+
+  document.getElementById("disclaimer").textContent = s.attribution.disclaimer;
+  document.getElementById("attribution").textContent =
+    "Sumber: " + s.attribution.source +
+    " · Data diperbarui " + (s.attribution.data_updated_at ? new Date(s.attribution.data_updated_at).toLocaleString("id-ID") : "—");
+}
+
+async function loadSeries(){
+  const r = await fetch("/api/series?days=14");
+  if(!r.ok) throw new Error("Gagal memuat seri ("+r.status+")");
+  const data = await r.json();
+  const svg = document.getElementById("chart");
+  const W = svg.clientWidth || 900, H = 240;
+  const pad = {t:16,r:12,b:34,l:38};
+  const rows = data.series;
+  if(!rows.length){
+    svg.innerHTML = '<text x="12" y="24" fill="#5D6B7E" font-size="13">Belum ada data.</text>';
+    return;
+  }
+
+  const types = [...new Set(rows.flatMap(r => Object.keys(r.by_type)))]
+    .sort((a,b) => {
+      const sa = rows.reduce((s,r)=>s+(r.by_type[a]||0),0);
+      const sb = rows.reduce((s,r)=>s+(r.by_type[b]||0),0);
+      return sb - sa;
+    });
+  const colors = ["#0E2442","#E8571F","#1B9AAA","#7A5AF8","#1A9A55","#B3261E","#8A6D3B","#4A7C9E","#C2477A","#5F6B7A"];
+  const colorOf = t => colors[types.indexOf(t) % colors.length];
+
+  const maxTotal = Math.max(...rows.map(r=>r.total), 1);
+  const niceMax = Math.ceil(maxTotal / 10) * 10 || 10;
+  const bw = (W - pad.l - pad.r) / rows.length;
+  const barW = Math.min(bw * 0.62, 34);
+
+  let out = "";
+  for(let i=0;i<=4;i++){
+    const v = niceMax * i/4;
+    const y = pad.t + (H-pad.t-pad.b) * (1 - i/4);
+    out += `<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="#E7EEF6"/>`;
+    out += `<text x="${pad.l-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#5D6B7E">${Math.round(v)}</text>`;
+  }
+
+  rows.forEach((row, i) => {
+    const cx = pad.l + bw*i + bw/2;
+    let acc = 0;
+    for(const t of types){
+      const v = row.by_type[t] || 0;
+      if(!v) continue;
+      const h = (H-pad.t-pad.b) * (v / niceMax);
+      const y = pad.t + (H-pad.t-pad.b) - (H-pad.t-pad.b) * ((acc+v)/niceMax);
+      out += `<rect x="${cx-barW/2}" y="${y}" width="${barW}" height="${h}" fill="${colorOf(t)}"><title>${row.date} · ${t}: ${v}</title></rect>`;
+      acc += v;
+    }
+    const label = row.date.slice(8,10) + "/" + row.date.slice(5,7);
+    out += `<text x="${cx}" y="${H-14}" text-anchor="middle" font-size="10.5" fill="#5D6B7E">${label}</text>`;
+    if(!row.complete){
+      out += `<circle cx="${cx}" cy="${pad.t+6}" r="3" fill="#E8571F"><title>Hari berjalan, belum lengkap 24 jam</title></circle>`;
+    }
+  });
+
+  svg.innerHTML = out;
+
+  const note = document.getElementById("chartNote");
+  const incomplete = rows.filter(r=>!r.complete).length;
+  note.textContent = "Titik jingga menandai hari yang laporannya belum lengkap 24 jam" +
+    (incomplete ? " (" + incomplete + " hari)." : ".") +
+    " Batang bertumpuk per jenis gempa; arahkan kursor untuk angka.";
+
+  document.getElementById("attribution").textContent +=
+    " · Sumber: " + data.attribution.source;
+}
+
+(async () => {
+  try { await loadSummary(); await loadSeries(); }
+  catch(e){
+    document.querySelector("main").insertAdjacentHTML("afterbegin",
+      '<p class="err">' + e.message + '</p>');
+  }
+})();
+</script>
+</body>
+</html>

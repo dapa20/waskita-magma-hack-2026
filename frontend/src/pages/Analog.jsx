@@ -1,0 +1,234 @@
+import { useState } from "react";
+import { useVolcano } from "../App.jsx";
+import { LEVEL_TEXT, fmtDate, useApi } from "../api.js";
+import LineChart from "../components/LineChart.jsx";
+
+const WINDOWS = [7, 14, 21, 30];
+const HORIZONS = [7, 14, 30];
+
+export default function Analog() {
+  const { code } = useVolcano();
+  const [windowSize, setWindowSize] = useState(14);
+  const [horizon, setHorizon] = useState(14);
+  const [selected, setSelected] = useState(0);
+
+  const result = useApi(
+    `/api/analog?code=${code}&window=${windowSize}&horizon=${horizon}`,
+    [windowSize, horizon]
+  );
+  const overlay = useApi(`/api/analog/overlay?code=${code}&window=${windowSize}`, [windowSize]);
+
+  const data = result.data;
+  const matches = data?.matches || [];
+  const active = matches[selected] || matches[0];
+
+  const palette = ["#E8571F", "#1B9AAA", "#7A5AF8"];
+  const chartSeries = [];
+  if (overlay.data?.current?.length) {
+    chartSeries.push({
+      label: data?.current?.start ? `Kini (${fmtDate(data.current.start)})` : "Kini",
+      values: overlay.data.current,
+      color: "#E8571F",
+      width: 3,
+    });
+  }
+  (overlay.data?.overlays || []).forEach((item, index) => {
+    chartSeries.push({
+      label: item.label,
+      values: item.values,
+      color: palette[index % palette.length],
+      dashed: true,
+      width: 1.6,
+    });
+  });
+
+  return (
+    <>
+      <div className="page-head">
+        <h1>Analog Engine</h1>
+        <p>
+          Membandingkan pola {windowSize} hari terakhir dengan seluruh riwayat gunung
+          api yang sama memakai Dynamic Time Warping. Skor menunjukkan kesamaan pola
+          data — bukan peluang kejadian.
+        </p>
+      </div>
+
+      <div className="grid split">
+        <section className="card">
+          <h2>Pengaturan</h2>
+          <div style={{ display: "grid", gap: 14 }}>
+            <div>
+              <div className="small" style={{ marginBottom: 6 }}>
+                Jendela waktu yang dibandingkan
+              </div>
+              <div className="seg">
+                {WINDOWS.map((option) => (
+                  <button
+                    key={option}
+                    className={windowSize === option ? "on" : ""}
+                    onClick={() => {
+                      setWindowSize(option);
+                      setSelected(0);
+                    }}
+                  >
+                    {option} hari
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <div className="small" style={{ marginBottom: 6 }}>
+                Horizon "apa yang terjadi setelahnya"
+              </div>
+              <div className="seg">
+                {HORIZONS.map((option) => (
+                  <button
+                    key={option}
+                    className={horizon === option ? "on" : ""}
+                    onClick={() => {
+                      setHorizon(option);
+                      setSelected(0);
+                    }}
+                  >
+                    {option} hari
+                  </button>
+                ))}
+              </div>
+            </div>
+            <dl className="kv">
+              <dt>Basis data</dt>
+              <dd>{data ? `${data.sample_size} hari riwayat` : "—"}</dd>
+              <dt>Kondisi kini</dt>
+              <dd>
+                {data?.current?.start
+                  ? `${fmtDate(data.current.start)} – ${fmtDate(data.current.end)}`
+                  : "—"}
+              </dd>
+              <dt>Keyakinan</dt>
+              <dd style={{ textTransform: "capitalize" }}>{data?.confidence || "—"}</dd>
+            </dl>
+          </div>
+        </section>
+
+        <section className="card">
+          <h2>Grafik tumpang tindih</h2>
+          {overlay.loading && <div className="skeleton">Menyiapkan grafik…</div>}
+          {overlay.data && chartSeries.length > 0 && (
+            <>
+              <LineChart series={chartSeries} />
+              <div className="small" style={{ marginTop: 6 }}>
+                Garis tebal = kondisi sekarang. Garis putus-putus = tiga kejadian
+                historis termirip. Nilai ternormalisasi (z-score).
+              </div>
+            </>
+          )}
+        </section>
+      </div>
+
+      {result.loading && <div className="loading-bar" style={{ marginTop: 16 }} />}
+      {result.error && <p className="error" style={{ marginTop: 16 }}>{result.error}</p>}
+
+      <section className="card" style={{ marginTop: 16 }}>
+        <h2>Kejadian historis termirip</h2>
+        {matches.length === 0 && !result.loading && (
+          <div className="skeleton">{data?.note || "Belum ada analog yang layak."}</div>
+        )}
+        <div className="grid cols-3">
+          {matches.map((match, index) => (
+            <button
+              key={match.end_date}
+              className="card"
+              onClick={() => setSelected(index)}
+              style={{
+                textAlign: "left",
+                cursor: "pointer",
+                borderColor: index === selected ? "var(--fire)" : "var(--line)",
+                borderWidth: index === selected ? 2 : 1,
+                font: "inherit",
+                color: "inherit",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                <span style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em" }}>
+                  {match.similarity}%
+                </span>
+                <span className="small">kemiripan</span>
+              </div>
+              <div style={{ fontSize: 13.5, marginTop: 4 }}>
+                {fmtDate(match.start_date, { day: "numeric", month: "short", year: "numeric" })} –{" "}
+                {fmtDate(match.end_date, { day: "numeric", month: "short", year: "numeric" })}
+              </div>
+              <div className="small" style={{ marginTop: 6 }}>
+                Level {LEVEL_TEXT[match.level_start] || "—"} →{" "}
+                {LEVEL_TEXT[match.level_end] || "—"}
+                {match.peak_date && (
+                  <>
+                    {" · "}puncak gempa {match.peak_total} pada +{match.peak_days_after} hari
+                  </>
+                )}
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {active && (
+        <section className="card" style={{ marginTop: 16 }}>
+          <h2>Garis waktu setelah kejadian terpilih</h2>
+          <div className="stat-row" style={{ marginBottom: 12 }}>
+            <div className="stat">
+              <b>{active.similarity}%</b>
+              <span>skor kemiripan</span>
+            </div>
+            <div className="stat">
+              <b>{active.peak_total}</b>
+              <span>puncak gempa/hari</span>
+            </div>
+            <div className="stat">
+              <b>{active.peak_days_after ?? "—"}</b>
+              <span>hari ke puncak</span>
+            </div>
+            <div className="stat">
+              <b>
+                {LEVEL_TEXT[active.level_start] || "—"} → {LEVEL_TEXT[active.level_end] || "—"}
+              </b>
+              <span>level aktivitas</span>
+            </div>
+          </div>
+
+          {active.level_changes.length > 0 ? (
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Perubahan level</th>
+                </tr>
+              </thead>
+              <tbody>
+                {active.level_changes.map((change) => (
+                  <tr key={change.date}>
+                    <td>{fmtDate(change.date)}</td>
+                    <td>
+                      {LEVEL_TEXT[change.from] || change.from} →{" "}
+                      {LEVEL_TEXT[change.to] || change.to}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <div className="small">
+              Tidak ada perubahan level aktivitas pada jendela kejadian ini; level
+              bertahan {LEVEL_TEXT[active.level_start] || "—"}.
+            </div>
+          )}
+
+          <div className="banner" style={{ marginTop: 12 }}>
+            Skor kemiripan menunjukkan kesamaan pola data, bukan probabilitas. Keputusan
+            status dan evakuasi tetap pada ahli Badan Geologi.
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
