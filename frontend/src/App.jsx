@@ -91,7 +91,16 @@ export default function App() {
                 title={theme === "dark" ? "Mode terang" : "Mode gelap"}
                 aria-label="Ubah tema"
               >
-                {theme === "dark" ? "â˜€" : "â˜¾"}
+                {theme === "dark" ? (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.5" />
+                    <path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
+                  </svg>
+                ) : (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z" />
+                  </svg>
+                )}
               </button>
             </div>
           </div>
@@ -113,12 +122,12 @@ export default function App() {
         <footer className="footer">
           <div className="footer-inner">
             <span>
-              Sumber data: <strong>MAGMA Indonesia, PVMBG</strong> Â· Aplikasi ini
+              Sumber data: <strong>MAGMA Indonesia, PVMBG</strong> · Aplikasi ini
               <strong> bukan</strong> kanal peringatan resmi PVMBG. Selalu ikuti
               informasi resmi Badan Geologi.
             </span>
             <span>
-              WASKITA Â· MAGMA API Hackathon 2026 Â· Alat bantu analisis, bukan alat
+              WASKITA · MAGMA API Hackathon 2026 · Alat bantu analisis, bukan alat
               prediksi letusan.
             </span>
           </div>

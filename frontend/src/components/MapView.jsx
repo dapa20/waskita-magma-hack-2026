@@ -142,7 +142,7 @@ export default function MapView({
         })}
 
         <g>
-          <circle cx={width / 2} cy={height / 2} r="7" fill="#16202E" stroke="#fff" strokeWidth="2" />
+          <circle cx={width / 2} cy={height / 2} r="7" fill="var(--ink)" stroke="var(--card)" strokeWidth="2" />
           <text x={width / 2} y={height / 2 - 12} fontSize="10" textAnchor="middle" fill="var(--ink)" fontWeight="600">
             PUNCAK
           </text>

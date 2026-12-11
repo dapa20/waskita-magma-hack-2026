@@ -14,9 +14,11 @@
   --l4: #e5383b;
   --radius: 14px;
   --shadow: 0 1px 2px rgba(14, 36, 66, 0.06), 0 8px 24px rgba(14, 36, 66, 0.05);
+  color-scheme: light;
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #0b1420;
   --card: #131f2e;
   --ink: #e8eef6;
@@ -56,6 +58,7 @@ a { color: inherit; }
   padding: 12px 20px;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 18px;
 }
 
@@ -184,7 +187,7 @@ a { color: inherit; }
   font-family: inherit;
 }
 .seg button.on { background: var(--navy); color: #fff; }
-[data-theme="dark"] .seg button.on { background: var(--teal); }
+[data-theme="dark"] .seg button.on { background: var(--navy-soft); }
 
 table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -252,6 +255,7 @@ tbody tr:last-child td { border-bottom: 0; }
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
   font-size: 12.5px;
   line-height: 1.68;
+  color: var(--ink);
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 10px;

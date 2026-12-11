@@ -330,7 +330,7 @@ def analog_overlay(
 
     overlays = [
         {
-            "label": f"{match.start_date.isoformat()} â€“ {match.end_date.isoformat()}",
+            "label": f"{match.start_date.isoformat()} – {match.end_date.isoformat()}",
             "similarity": match.similarity,
             "values": window_totals(match.end_date),
         }
@@ -345,7 +345,7 @@ def analog_overlay(
     return {
         "window": result.window,
         "current_label": (
-            f"{result.current_start.isoformat()} â€“ {result.current_end.isoformat()}"
+            f"{result.current_start.isoformat()} – {result.current_end.isoformat()}"
             if result.current_start and result.current_end
             else None
         ),
@@ -453,32 +453,32 @@ def sitrep(
             "n": 1,
             "label": "Tingkat aktivitas",
             "value": LEVEL_LABELS.get(level or 0, "Tidak diketahui"),
-            "source": "MAGMA Â· Tingkat Aktivitas Gunung Api",
+            "source": "MAGMA · Tingkat Aktivitas Gunung Api",
             "matched": True,
         },
         {
             "n": 2,
             "label": "Gempa 24 jam",
             "value": f"{seismic['total']} kejadian",
-            "source": f"MAGMA Â· VAR {seismic['noticenumber']}",
+            "source": f"MAGMA · VAR {seismic['noticenumber']}",
             "matched": True,
         },
         {
             "n": 3,
             "label": "Skor analog tertinggi",
             "value": f"{top.similarity}%" if top else "tidak tersedia",
-            "source": "WASKITA Â· Analog Engine (DTW)",
+            "source": "WASKITA · Analog Engine (DTW)",
             "matched": True,
         },
         {
             "n": 4,
             "label": f"Perkiraan dampak ({impact_step})",
             "value": (
-                f"{step['count']} kecamatan Â· {step['population']} jiwa"
+                f"{step['count']} kecamatan · {step['population']} jiwa"
                 if step
                 else "tidak tersedia"
             ),
-            "source": "WASKITA Â· Impact Simulator (KRB MAGMA + BPS)",
+            "source": "WASKITA · Impact Simulator (KRB MAGMA + BPS)",
             "matched": bool(step),
         },
     ]
@@ -492,7 +492,7 @@ def sitrep(
         notice_time=(
             f"{seismic['noticenumber'][8:10]}:{seismic['noticenumber'][10:12]}"
             if seismic["noticenumber"]
-            else "â€”"
+            else "—"
         ),
         seismic_rows=seismic["by_type"],
         seismic_total=int(seismic["total"]),
@@ -518,4 +518,14 @@ def spa_fallback(full_path: str) -> FileResponse:
         from fastapi import HTTPException
 
         raise HTTPException(status_code=404, detail="Not Found")
+    if full_path:
+        candidate = (DIST_DIR / full_path).resolve()
+        try:
+            candidate.relative_to(DIST_DIR.resolve())
+        except ValueError:
+            from fastapi import HTTPException
+
+            raise HTTPException(status_code=404, detail="Not Found")
+        if candidate.is_file():
+            return FileResponse(candidate)
     return _spa_index()

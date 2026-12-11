@@ -14,7 +14,7 @@ export default function StackedBarChart({ rows, types, height = 240 }) {
   }
 
   const palette = [
-    "#0E2442", "#E8571F", "#1B9AAA", "#7A5AF8", "#1A9A55",
+    "#3D6BA3", "#E8571F", "#1B9AAA", "#7A5AF8", "#1A9A55",
     "#B3261E", "#8A6D3B", "#4A7C9E", "#C2477A", "#5F6B7A",
     "#2E7D6B", "#9A6B1A", "#6B4C9A",
   ];
