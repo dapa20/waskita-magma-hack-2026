@@ -6,6 +6,7 @@ import Ringkasan from "./pages/Ringkasan.jsx";
 import Analog from "./pages/Analog.jsx";
 import Dampak from "./pages/Dampak.jsx";
 import Sitrep from "./pages/Sitrep.jsx";
+import TimeMachine from "./pages/TimeMachine.jsx";
 import Laporan from "./pages/Laporan.jsx";
 
 const VolcanoContext = createContext({
@@ -23,6 +24,7 @@ const NAV = [
   { to: "/analog", label: "Analog Engine" },
   { to: "/dampak", label: "Impact Simulator" },
   { to: "/sitrep", label: "Auto-SitRep" },
+  { to: "/timemachine", label: "Time Machine" },
   { to: "/laporan", label: "Laporan" },
 ];
 
@@ -113,6 +115,7 @@ export default function App() {
             <Route path="/analog" element={<Analog />} />
             <Route path="/dampak" element={<Dampak />} />
             <Route path="/sitrep" element={<Sitrep />} />
+            <Route path="/timemachine" element={<TimeMachine />} />
             <Route path="/laporan" element={<Laporan />} />
             <Route path="*" element={<Ringkasan />} />
             </Routes>

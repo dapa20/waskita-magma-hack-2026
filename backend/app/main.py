@@ -13,7 +13,7 @@ from dataclasses import asdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -24,6 +24,7 @@ from .analysis.analog import find_analogs
 from .analysis.impact import compute_impact
 from .analysis.series import build_daily_series
 from .analysis.sitrep import build_sitrep
+from .analysis.timemachine import list_events, replay
 from .config import get_settings
 from .db import create_all, get_session
 from .models import ActivityLevel, SeismicSeries, VolcanoReport
@@ -519,20 +520,58 @@ def sitrep(
         "attribution": _attribution(latest.report_ts if latest else None),
     }
 
+@app.get("/api/timemachine/events")
+def timemachine_events(
+    code: str | None = Query(default=None, max_length=8),
+    session: Session = Depends(get_session),
+) -> dict[str, object]:
+    """Daftar kejadian masa lalu yang bisa diputar ulang (klaster puncak gempa)."""
+    volcano_code = _resolve_code(session, code)
+    events = list_events(session, volcano_code)
+    latest = _latest_report(session, volcano_code)
+    return {
+        "volcano_code": volcano_code,
+        "events": [event.as_dict() for event in events],
+        "attribution": _attribution(latest.report_ts if latest else None),
+    }
+
+
+@app.get("/api/timemachine/replay")
+def timemachine_replay(
+    code: str | None = Query(default=None, max_length=8),
+    start: date = Query(..., description="Tanggal awal kejadian (YYYY-MM-DD)"),
+    end: date = Query(..., description="Tanggal akhir kejadian (YYYY-MM-DD)"),
+    window: int = Query(default=14, ge=3, le=96),
+    threshold: float = Query(default=70.0, ge=0, le=100),
+    session: Session = Depends(get_session),
+) -> dict[str, object]:
+    """Putar ulang satu kejadian tanpa kebocoran data masa depan."""
+    volcano_code = _resolve_code(session, code)
+    result = replay(session, volcano_code, start, end, window=window, threshold=threshold)
+    if result is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Kejadian tidak ditemukan pada rentang tanggal tersebut.",
+        )
+    latest = _latest_report(session, volcano_code)
+    return {
+        "volcano_code": volcano_code,
+        "event": {"start_date": start.isoformat(), "end_date": end.isoformat()},
+        **result,
+        "attribution": _attribution(latest.report_ts if latest else None),
+    }
+
+
 # SPA fallback: rute non-API (mis. /analog) tetap memuat UI React.
 @app.get("/{full_path:path}", include_in_schema=False)
 def spa_fallback(full_path: str) -> Response:
     if full_path.startswith("api/"):
-        from fastapi import HTTPException
-
         raise HTTPException(status_code=404, detail="Not Found")
     if full_path:
         candidate = (DIST_DIR / full_path).resolve()
         try:
             candidate.relative_to(DIST_DIR.resolve())
         except ValueError:
-            from fastapi import HTTPException
-
             raise HTTPException(status_code=404, detail="Not Found")
         if candidate.is_file():
             return FileResponse(candidate)

@@ -168,6 +168,12 @@ export default function Ringkasan() {
             Draf laporan situasi dan imbauan dengan setiap angka tertaut ke sumbernya.
           </div>
         </Link>
+        <Link className="card" to="/timemachine" style={{ textDecoration: "none" }}>
+          <h2>Time Machine</h2>
+          <div className="small">
+            Putar ulang kejadian nyata masa lalu untuk pelatihan dan peragaan sistem.
+          </div>
+        </Link>
       </div>
 
       <div className="banner" style={{ marginTop: 16 }}>

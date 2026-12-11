@@ -4,7 +4,7 @@ import { useState } from "react";
  * Grafik batang bertumpuk per jenis gempa. SVG murni (tanpa dependensi chart).
  * `rows`: [{ date, total, by_type: {nama: jumlah}, complete }]
  */
-export default function StackedBarChart({ rows, types, height = 240 }) {
+export default function StackedBarChart({ rows, types, height = 240, playedIndex = null }) {
   const [tip, setTip] = useState(null);
   const width = 960;
   const pad = { top: 16, right: 14, bottom: 34, left: 40 };
@@ -86,8 +86,9 @@ export default function StackedBarChart({ rows, types, height = 240 }) {
             acc += value;
           }
           const showLabel = index % labelEvery === 0 || index === rows.length - 1;
+          const played = playedIndex === null || index <= playedIndex;
           return (
-            <g key={row.date}>
+            <g key={row.date} opacity={played ? 1 : 0.25}>
               {segments}
               {showLabel && (
                 <text x={cx} y={height - 14} textAnchor="middle" fontSize="10" fill="var(--muted)">
