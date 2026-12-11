@@ -1,4 +1,4 @@
-"""API WASKITA (FastAPI).
+﻿"""API WASKITA (FastAPI).
 
 Atribusi wajib ada di setiap keluaran data kebencanaan:
   * sumber "MAGMA Indonesia, PVMBG"
@@ -27,6 +27,12 @@ from .analysis.sitrep import build_sitrep
 from .config import get_settings
 from .db import create_all, get_session
 from .models import ActivityLevel, SeismicSeries, VolcanoReport
+from .security import (
+    ApiGuardMiddleware,
+    RateLimitMiddleware,
+    SecurityHeadersMiddleware,
+    resolve_volcano_code,
+)
 from .parse.seismic import parse_gempa, parse_radius_km
 
 LEVEL_LABELS = {
@@ -49,14 +55,28 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="WASKITA API", version="0.2.0", lifespan=lifespan)
+app = FastAPI(
+    title="WASKITA API",
+    version="0.3.0",
+    lifespan=lifespan,
+    docs_url="/docs",
+    redoc_url=None,
+)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+    ],
     allow_methods=["GET"],
     allow_headers=["*"],
 )
+app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(RateLimitMiddleware)
+app.add_middleware(ApiGuardMiddleware)
 
 STATIC_DIR = Path(__file__).parent / "static"
 DIST_DIR = Path(__file__).resolve().parents[2] / "frontend" / "dist"
@@ -87,8 +107,8 @@ def _attribution(updated_at: datetime | None) -> dict[str, str | None]:
     }
 
 
-def _resolve_code(code: str | None) -> str:
-    return (code or get_settings().volcano_code).upper()
+def _resolve_code(session: Session, code: str | None) -> str:
+    return resolve_volcano_code(session, code, get_settings().volcano_code)
 
 
 def _latest_report(session: Session, code: str) -> VolcanoReport | None:
@@ -166,7 +186,7 @@ def summary(
     code: str | None = Query(default=None, max_length=8),
     session: Session = Depends(get_session),
 ) -> dict[str, object]:
-    volcano_code = _resolve_code(code)
+    volcano_code = _resolve_code(session, code)
     latest = _latest_report(session, volcano_code)
     level_row = _level_row(session, volcano_code)
     level = level_row.level if level_row else (latest.level if latest else None)
@@ -200,7 +220,7 @@ def series(
     days: int = Query(default=14, ge=1, le=400),
     session: Session = Depends(get_session),
 ) -> dict[str, object]:
-    volcano_code = _resolve_code(code)
+    volcano_code = _resolve_code(session, code)
     full = build_daily_series(session, volcano_code)
     cutoff = date.today() - timedelta(days=days - 1)
     start_index = 0
@@ -247,7 +267,7 @@ def analog(
     top_k: int = Query(default=3, ge=1, le=6),
     session: Session = Depends(get_session),
 ) -> dict[str, object]:
-    volcano_code = _resolve_code(code)
+    volcano_code = _resolve_code(session, code)
     result = find_analogs(session, volcano_code, window=window, horizon=horizon, top_k=top_k)
     latest = _latest_report(session, volcano_code)
 
@@ -289,7 +309,7 @@ def analog_overlay(
     session: Session = Depends(get_session),
 ) -> dict[str, object]:
     """Deret ternormalisasi untuk grafik tumpang tindih (kondisi kini vs analog)."""
-    volcano_code = _resolve_code(code)
+    volcano_code = _resolve_code(session, code)
     result = find_analogs(session, volcano_code, window=window, top_k=3)
     full = build_daily_series(session, volcano_code)
 
@@ -310,7 +330,7 @@ def analog_overlay(
 
     overlays = [
         {
-            "label": f"{match.start_date.isoformat()} – {match.end_date.isoformat()}",
+            "label": f"{match.start_date.isoformat()} â€“ {match.end_date.isoformat()}",
             "similarity": match.similarity,
             "values": window_totals(match.end_date),
         }
@@ -325,7 +345,7 @@ def analog_overlay(
     return {
         "window": result.window,
         "current_label": (
-            f"{result.current_start.isoformat()} – {result.current_end.isoformat()}"
+            f"{result.current_start.isoformat()} â€“ {result.current_end.isoformat()}"
             if result.current_start and result.current_end
             else None
         ),
@@ -340,7 +360,7 @@ def impact(
     code: str | None = Query(default=None, max_length=8),
     session: Session = Depends(get_session),
 ) -> dict[str, object]:
-    volcano_code = _resolve_code(code)
+    volcano_code = _resolve_code(session, code)
     latest = _latest_report(session, volcano_code)
     radius = parse_radius_km(latest.rekomendasi) if latest else None
     result = compute_impact(radius_km=radius)
@@ -360,7 +380,7 @@ def reports(
     limit: int = Query(default=20, ge=1, le=200),
     session: Session = Depends(get_session),
 ) -> dict[str, object]:
-    volcano_code = _resolve_code(code)
+    volcano_code = _resolve_code(session, code)
     rows = session.scalars(
         select(VolcanoReport)
         .where(VolcanoReport.code == volcano_code)
@@ -401,7 +421,7 @@ def sitrep(
     impact_step: str = Query(default="siaga", pattern="^(waspada|siaga|awas)$"),
     session: Session = Depends(get_session),
 ) -> dict[str, object]:
-    volcano_code = _resolve_code(code)
+    volcano_code = _resolve_code(session, code)
     latest = _latest_report(session, volcano_code)
     level_row = _level_row(session, volcano_code)
     level = level_row.level if level_row else (latest.level if latest else None)
@@ -433,32 +453,32 @@ def sitrep(
             "n": 1,
             "label": "Tingkat aktivitas",
             "value": LEVEL_LABELS.get(level or 0, "Tidak diketahui"),
-            "source": "MAGMA · Tingkat Aktivitas Gunung Api",
+            "source": "MAGMA Â· Tingkat Aktivitas Gunung Api",
             "matched": True,
         },
         {
             "n": 2,
             "label": "Gempa 24 jam",
             "value": f"{seismic['total']} kejadian",
-            "source": f"MAGMA · VAR {seismic['noticenumber']}",
+            "source": f"MAGMA Â· VAR {seismic['noticenumber']}",
             "matched": True,
         },
         {
             "n": 3,
             "label": "Skor analog tertinggi",
             "value": f"{top.similarity}%" if top else "tidak tersedia",
-            "source": "WASKITA · Analog Engine (DTW)",
+            "source": "WASKITA Â· Analog Engine (DTW)",
             "matched": True,
         },
         {
             "n": 4,
             "label": f"Perkiraan dampak ({impact_step})",
             "value": (
-                f"{step['count']} kecamatan · {step['population']} jiwa"
+                f"{step['count']} kecamatan Â· {step['population']} jiwa"
                 if step
                 else "tidak tersedia"
             ),
-            "source": "WASKITA · Impact Simulator (KRB MAGMA + BPS)",
+            "source": "WASKITA Â· Impact Simulator (KRB MAGMA + BPS)",
             "matched": bool(step),
         },
     ]
@@ -472,7 +492,7 @@ def sitrep(
         notice_time=(
             f"{seismic['noticenumber'][8:10]}:{seismic['noticenumber'][10:12]}"
             if seismic["noticenumber"]
-            else "—"
+            else "â€”"
         ),
         seismic_rows=seismic["by_type"],
         seismic_total=int(seismic["total"]),

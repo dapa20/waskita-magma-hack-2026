@@ -12,7 +12,8 @@ Dashboard pendukung keputusan gunung api berbasis **MAGMA Open API v2 (PVMBG)**.
 |---|---|---|
 | M1 | Scaffold, klien API (token cache + throttle + 429), parser teks gempa, seed 2,8 tahun, API `/summary` & `/series` | **Selesai** |
 | M2 | Analog Engine (DTW), Impact Simulator, Auto-SitRep, UI React 5 halaman | **Selesai** |
-| M3 | Hardening, audit dependensi, video demo, deploy | Belum |
+| M3 | Hardening + audit dependensi | **Selesai** |
+| M3b | Video demo + deploy | Belum |
 
 Data: **5.251 VAR Merapi** (2024-01-01 s/d 2026-12-11), **15.067 baris seri gempa**
 hasil parsing, 13 jenis gempa, riwayat level aktivitas, dan 22 kecamatan yang sudah
@@ -32,7 +33,8 @@ waskita/
 │  └─ kecamatan_merapi.json     # centroid + penduduk + zona KRB
 ├─ backend/
 │  ├─ requirements.txt
-│  ├─ tests/test_parser.py      # 16 unit test
+│  ├─ tests/test_parser.py      # 16 unit test parser
+│  ├─ tests/test_security.py    # 8 unit test keamanan
 │  └─ app/
 │     ├─ config.py              # pydantic-settings
 │     ├─ db.py, models.py       # 5 tabel
@@ -46,6 +48,7 @@ waskita/
 │     ├─ analysis/impact.py     # impact simulator
 │     ├─ analysis/sitrep.py     # template laporan (Jinja2)
 │     ├─ main.py                # FastAPI
+│     ├─ security.py            # header, rate limit, validasi kode
 │     └─ static/index.html      # dashboard cadangan (bila frontend belum dibangun)
 ├─ frontend/                    # React + Vite
 │  └─ src/
@@ -192,10 +195,26 @@ angka bernomor dan ditautkan ke sumbernya, sehingga tidak ada angka yang "dikara
    `parse/seismic.py` menormalkan 13+ jenis gempa (Hembusan, Guguran, Vulkanik
    Dangkal/Dalam, Tremor, Hybrid/Fase Banyak, APG, dll.).
 
-## Langkah berikutnya (M3)
+## Hardening yang diterapkan (M3)
 
-- Hardening: validasi input, rate-limit internal, uji cold start.
-- `pip-audit` + `npm audit` → simpan ke `docs/security/`.
-- `docs/components.md` (nama, versi, sumber, lisensi) dan `docs/ai-usage.md`.
-- Video demo 3 menit + paket submission.
-- Deploy VPS + Docker + Caddy (HTTPS).
+| Lapisan | Perlindungan |
+|---|---|
+| Header HTTP | CSP, X-Content-Type-Options: nosniff, X-Frame-Options: DENY, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy, HSTS saat HTTPS |
+| Validasi masukan | Kode gunung api divalidasi terhadap daftar yang ada di basis data (404 bila tidak ada, 400 bila format salah); batas days, window, horizon, 	op_k, limit |
+| Guard API | Hanya GET/HEAD/OPTIONS pada /api (405 selain itu); body > 1 MB ditolak (413) |
+| Rate limit | 120 permintaan/menit per IP pada /api, balas 429 + Retry-After |
+| Frontend | Error boundary agar satu komponen gagal tidak memutihkan UI; tanpa dangerouslySetInnerHTML |
+| Dependensi | pip-audit 0 temuan, 
+pm audit 0 temuan (lihat docs/security/SUMMARY.md) |
+
+Dokumen pendukung:
+
+- docs/components.md — daftar komponen, versi, sumber, lisensi.
+- docs/ai-usage.md — asisten AI yang dipakai dan kegunaannya.
+- docs/security/SUMMARY.md — hasil audit dan tindakan perbaikan.
+- docs/security/pip-audit.json, docs/security/npm-audit.json — keluaran mentah.
+
+## Langkah berikutnya (M3b)
+
+- Video demo 3 menit (rekam selagi kredensial masih aktif).
+- Deploy VPS + Docker + Caddy (HTTPS) untuk demo daring.

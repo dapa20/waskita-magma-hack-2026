@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+﻿import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
 import { useApi } from "./api.js";
+import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import Ringkasan from "./pages/Ringkasan.jsx";
 import Analog from "./pages/Analog.jsx";
 import Dampak from "./pages/Dampak.jsx";
@@ -90,32 +91,34 @@ export default function App() {
                 title={theme === "dark" ? "Mode terang" : "Mode gelap"}
                 aria-label="Ubah tema"
               >
-                {theme === "dark" ? "☀" : "☾"}
+                {theme === "dark" ? "â˜€" : "â˜¾"}
               </button>
             </div>
           </div>
         </header>
 
         <main className="page">
-          <Routes>
+          <ErrorBoundary>
+            <Routes>
             <Route path="/" element={<Ringkasan />} />
             <Route path="/analog" element={<Analog />} />
             <Route path="/dampak" element={<Dampak />} />
             <Route path="/sitrep" element={<Sitrep />} />
             <Route path="/laporan" element={<Laporan />} />
             <Route path="*" element={<Ringkasan />} />
-          </Routes>
+            </Routes>
+          </ErrorBoundary>
         </main>
 
         <footer className="footer">
           <div className="footer-inner">
             <span>
-              Sumber data: <strong>MAGMA Indonesia, PVMBG</strong> · Aplikasi ini
+              Sumber data: <strong>MAGMA Indonesia, PVMBG</strong> Â· Aplikasi ini
               <strong> bukan</strong> kanal peringatan resmi PVMBG. Selalu ikuti
               informasi resmi Badan Geologi.
             </span>
             <span>
-              WASKITA · MAGMA API Hackathon 2026 · Alat bantu analisis, bukan alat
+              WASKITA Â· MAGMA API Hackathon 2026 Â· Alat bantu analisis, bukan alat
               prediksi letusan.
             </span>
           </div>

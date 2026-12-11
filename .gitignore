@@ -35,3 +35,7 @@ run_err.log
 # Log server lokal
 srv.log
 srv.err
+
+# Venv khusus alat audit
+.venv-audit/
+docs/security/*.stderr.txt
