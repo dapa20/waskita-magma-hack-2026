@@ -60,17 +60,17 @@ export const KRB_COLORS = {
 };
 
 export function fmtDate(iso, opts = { day: "numeric", month: "long", year: "numeric" }) {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const value = iso.length === 10 ? iso + "T00:00:00" : iso;
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "-";
   return date.toLocaleDateString("id-ID", opts);
 }
 
 export function fmtDateTime(iso) {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "-";
   return date.toLocaleString("id-ID", {
     day: "2-digit",
     month: "short",
@@ -81,12 +81,12 @@ export function fmtDateTime(iso) {
 }
 
 export function fmtNumber(value) {
-  if (value === null || value === undefined) return "—";
+  if (value === null || value === undefined) return "-";
   return Number(value).toLocaleString("id-ID");
 }
 
 export function noticeTime(noticenumber) {
-  if (!noticenumber || noticenumber.length < 12) return "—";
+  if (!noticenumber || noticenumber.length < 12) return "-";
   return `${noticenumber.slice(8, 10)}:${noticenumber.slice(10, 12)}`;
 }
 
@@ -106,7 +106,7 @@ export function dataAge(iso) {
 }
 
 export function fmtAge(hours) {
-  if (hours === null || hours === undefined) return "—";
+  if (hours === null || hours === undefined) return "-";
   if (hours < 1) return "kurang dari 1 jam lalu";
   if (hours < 24) return `${Math.round(hours)} jam lalu`;
   const days = Math.floor(hours / 24);

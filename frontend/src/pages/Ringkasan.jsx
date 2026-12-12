@@ -62,7 +62,7 @@ export default function Ringkasan() {
     <>
       <div className="page-head">
         <h1>
-          {s?.volcano?.name || code} · kondisi terkini
+          Kondisi terkini: {s?.volcano?.name || code}
         </h1>
         <p>
           Ringkasan tingkat aktivitas, kegempaan, dan rekomendasi resmi. Semua angka
@@ -87,11 +87,11 @@ export default function Ringkasan() {
           <div className="level-line">
             <span className="dot" style={{ background: LEVEL_COLORS[level] || "#ccc" }} />
             <div>
-              <div className="level-name">{s?.volcano?.level_label || "—"}</div>
+              <div className="level-name">{s?.volcano?.level_label || "-"}</div>
               <div className="small">
                 {s?.volcano?.since_date
                   ? `Berlaku sejak ${fmtDate(s.volcano.since_date)}`
-                  : "—"}
+                  : "-"}
               </div>
             </div>
           </div>
@@ -188,7 +188,7 @@ export default function Ringkasan() {
       <div className="grid split" style={{ marginTop: 16 }}>
         <section className="card">
           <h2>Rekomendasi resmi terbaru</h2>
-          <p className="rec">{s?.latest_report?.rekomendasi || "—"}</p>
+          <p className="rec">{s?.latest_report?.rekomendasi || "-"}</p>
         </section>
 
         <section className="card">

@@ -72,13 +72,13 @@ export default function Landing() {
             <>
               <div className="hero-level">
                 <span className="dot" style={{ background: LEVEL_COLORS[level] || "#ccc" }} />
-                <span className="level-name">{s?.volcano?.level_label || "—"}</span>
+                <span className="level-name">{s?.volcano?.level_label || "-"}</span>
               </div>
               <dl className="kv">
                 <dt>Gempa 24 jam</dt>
                 <dd>{fmtNumber(s?.seismic_last_24h?.total)} kejadian</dd>
                 <dt>Analog teratas</dt>
-                <dd>{top ? `${top.similarity}% kemiripan` : analog.loading ? "menghitung…" : "—"}</dd>
+                <dd>{top ? `${top.similarity}% kemiripan` : analog.loading ? "menghitung…" : "-"}</dd>
               </dl>
               <div className="small" style={{ marginTop: 8 }}>
                 Sumber: {s?.attribution?.source}

@@ -197,12 +197,12 @@ export default function Laporan() {
                       <tr>
                         <td>{fmtDate(item.report_date)}</td>
                         <td className="mono">{noticeTime(item.noticenumber)}</td>
-                        <td className="small">{item.level_label || "—"}</td>
+                        <td className="small">{item.level_label || "-"}</td>
                         <td className="small">
                           {item.gempa
                             .slice(0, 3)
                             .map((row) => `${row.quake_type} ${row.count}`)
-                            .join(" · ") || "—"}
+                            .join(" · ") || "-"}
                         </td>
                         <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                           <button
@@ -252,7 +252,7 @@ export default function Laporan() {
                                         <td className="small">
                                           {row.amp_min !== null && row.amp_max !== null
                                             ? `${row.amp_min}-${row.amp_max} mm`
-                                            : "—"}
+                                            : "-"}
                                         </td>
                                       </tr>
                                     ))}
@@ -271,10 +271,10 @@ export default function Laporan() {
                                   Visual & rekomendasi
                                 </div>
                                 <p className="small" style={{ marginTop: 0 }}>
-                                  {item.visual || "—"}
+                                  {item.visual || "-"}
                                 </p>
                                 <p className="rec" style={{ fontSize: 12.5 }}>
-                                  {item.rekomendasi || "—"}
+                                  {item.rekomendasi || "-"}
                                 </p>
                               </div>
                             </div>

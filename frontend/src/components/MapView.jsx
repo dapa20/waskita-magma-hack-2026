@@ -123,7 +123,7 @@ export default function MapView({
                 strokeWidth="1.4"
               >
                 <title>
-                  {item.name} · KRB {level || "—"} · {item.distance_km} km dari puncak ·{" "}
+                  {item.name} · KRB {level || "-"} · {item.distance_km} km dari puncak ·{" "}
                   {(item.population || 0).toLocaleString("id-ID")} jiwa
                 </title>
               </circle>

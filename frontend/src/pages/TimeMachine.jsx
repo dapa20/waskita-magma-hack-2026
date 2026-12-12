@@ -76,7 +76,7 @@ export default function TimeMachine() {
         <h1>Time Machine</h1>
         <p>
           Memutar ulang kejadian masa lalu seolah berlangsung langsung. Di setiap
-          langkah, Analog Engine hanya memakai data sampai waktu simulasi — tidak ada
+          langkah, Analog Engine hanya memakai data sampai waktu simulasi - tidak ada
           kebocoran informasi masa depan.
         </p>
       </div>
@@ -178,15 +178,15 @@ export default function TimeMachine() {
           <h2>Kontrol pemutaran</h2>
           <div className="stat-row" style={{ marginBottom: 12 }}>
             <div className="stat">
-              <b>{current?.similarity ?? "—"}%</b>
+              <b>{current?.similarity ?? "-"}%</b>
               <span>kemiripan berjalan</span>
             </div>
             <div className="stat">
-              <b>{current ? LEVEL_TEXT[current.level] || current.level : "—"}</b>
+              <b>{current ? LEVEL_TEXT[current.level] || current.level : "-"}</b>
               <span>level resmi saat itu</span>
             </div>
             <div className="stat">
-              <b>{current ? fmtNumber(current.total) : "—"}</b>
+              <b>{current ? fmtNumber(current.total) : "-"}</b>
               <span>gempa hari itu</span>
             </div>
           </div>

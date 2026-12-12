@@ -147,16 +147,16 @@ export default function Analog() {
             </div>
             <dl className="kv">
               <dt>Basis data</dt>
-              <dd>{data ? `${data.sample_size} hari riwayat` : "—"}</dd>
+              <dd>{data ? `${data.sample_size} hari riwayat` : "-"}</dd>
               <dt>Kondisi kini</dt>
               <dd>
                 {data?.current?.start
                   ? `${fmtDate(data.current.start)} – ${fmtDate(data.current.end)}`
-                  : "—"}
+                  : "-"}
               </dd>
               <dt>Keyakinan</dt>
               <dd style={{ textTransform: "capitalize" }}>
-                {data?.confidence || "—"}
+                {data?.confidence || "-"}
                 <span className="small">
                   {" "}
                   (dasar: {data?.sample_size || 0} hari, minimal 40 hari untuk pencarian
@@ -258,8 +258,8 @@ export default function Analog() {
                 {fmtDate(match.end_date, { day: "numeric", month: "short", year: "numeric" })}
               </div>
               <div className="small" style={{ marginTop: 6 }}>
-                Level {LEVEL_TEXT[match.level_start] || "—"} →{" "}
-                {LEVEL_TEXT[match.level_end] || "—"}
+                Level {LEVEL_TEXT[match.level_start] || "-"} →{" "}
+                {LEVEL_TEXT[match.level_end] || "-"}
                 {match.peak_date && (
                   <>
                     {" · "}puncak gempa {match.peak_total} pada +{match.peak_days_after} hari
@@ -285,7 +285,7 @@ export default function Analog() {
               <b>
                 {active.peak_date
                   ? fmtDate(active.peak_date, { day: "numeric", month: "short" })
-                  : "—"}
+                  : "-"}
               </b>
               <span className="small">Puncak {active.peak_total} gempa</span>
             </span>
@@ -306,12 +306,12 @@ export default function Analog() {
               <span>puncak gempa/hari</span>
             </div>
             <div className="stat">
-              <b>{active.peak_days_after ?? "—"}</b>
+              <b>{active.peak_days_after ?? "-"}</b>
               <span>hari ke puncak</span>
             </div>
             <div className="stat">
               <b>
-                {LEVEL_TEXT[active.level_start] || "—"} → {LEVEL_TEXT[active.level_end] || "—"}
+                {LEVEL_TEXT[active.level_start] || "-"} → {LEVEL_TEXT[active.level_end] || "-"}
               </b>
               <span>level aktivitas</span>
             </div>
@@ -343,7 +343,7 @@ export default function Analog() {
           ) : (
             <div className="small">
               Tidak ada perubahan level aktivitas pada jendela kejadian ini; level
-              bertahan {LEVEL_TEXT[active.level_start] || "—"}.
+              bertahan {LEVEL_TEXT[active.level_start] || "-"}.
             </div>
           )}
 

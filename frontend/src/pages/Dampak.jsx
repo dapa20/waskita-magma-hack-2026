@@ -59,7 +59,7 @@ export default function Dampak() {
               ))}
             </div>
             <div className="small" style={{ marginTop: 4 }}>
-              {active?.krb_label} — pusat kecamatan diuji terhadap poligon KRB.
+              {active?.krb_label} - pusat kecamatan diuji terhadap poligon KRB.
             </div>
           </section>
 
@@ -86,7 +86,7 @@ export default function Dampak() {
                   <span>jiwa (perkiraan)</span>
                 </div>
                 <div className="stat">
-                  <b>{data.radius_km ?? "—"}</b>
+                  <b>{data.radius_km ?? "-"}</b>
                   <span>radius resmi (km)</span>
                 </div>
               </div>
