@@ -46,3 +46,21 @@ def test_reports_query_filter_narrows(client):
     assert response.status_code == 200
     items = response.json()["items"]
     assert any(item["noticenumber"] == notice for item in items)
+
+
+def test_reports_quake_type_filter(client):
+    series = client.get("/api/series?code=MER&days=400").json()
+    types = series.get("types") or []
+    if not types:
+        pytest.skip("tidak ada jenis gempa")
+    qtype = types[0]
+    response = client.get("/api/reports", params={"code": "MER", "quake_type": qtype, "limit": 20})
+    assert response.status_code == 200
+    for item in response.json()["items"]:
+        names = [row["quake_type"] for row in item["gempa"]]
+        assert qtype in names
+
+
+def test_reports_quake_type_too_long_rejected(client):
+    response = client.get("/api/reports?code=MER&quake_type=" + "x" * 60)
+    assert response.status_code == 422

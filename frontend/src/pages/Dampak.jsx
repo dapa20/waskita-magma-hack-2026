@@ -3,6 +3,7 @@ import { useVolcano } from "../App.jsx";
 import { fmtNumber, useApi } from "../api.js";
 import MapView from "../components/MapView.jsx";
 import { ErrorState, Loading } from "../components/State.jsx";
+import Term from "../components/Term.jsx";
 
 export default function Dampak() {
   const { code } = useVolcano();
@@ -20,8 +21,8 @@ export default function Dampak() {
         <h1>Impact Simulator</h1>
         <p>
           Simulasi: jika dampak mencapai zona rawan bencana tertentu, kecamatan mana dan
-          berapa penduduk yang berada di dalamnya. Zona berasal dari poligon KRB MAGMA,
-          bukan dari penafsiran ulang status gunung api.
+          berapa penduduk yang berada di dalamnya. Zona berasal dari poligon{" "}
+          <Term term="KRB" /> MAGMA, bukan dari penafsiran ulang status gunung api.
         </p>
       </div>
 

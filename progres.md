@@ -50,9 +50,9 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 |---|---|---|---|---|
 | U1 | UI/UX | Logo & identitas visual WASKITA | P0 | [x] |
 | U2 | UI/UX | Landing page di `/`, dashboard pindah `/ringkasan` | P0 | [x] |
-| U3 | UI/UX | Kurangi ruang kosong berlebih | P1 | [ ] |
+| U3 | UI/UX | Kurangi ruang kosong berlebih | P1 | [x] |
 | U4 | UI/UX | Perbesar font grafik | P0 | [x] |
-| U5 | UI/UX | Tooltip/glosarium istilah teknis | P1 | [ ] |
+| U5 | UI/UX | Tooltip/glosarium istilah teknis | P1 | [x] |
 | U6 | UI/UX | Standarkan loading/error/empty state | P0 | [x] |
 | U7 | UI/UX | Responsivitas mobile + nav | P0 | [x] |
 | D1 | Dashboard | Judul "Gempa 24 jam" dinamis saat belum lengkap | P0 | [x] |
@@ -63,24 +63,24 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 | D6 | Dashboard | Penanda data kedaluwarsa otomatis | P0 | [x] |
 | A1 | Analog | Dasar indikator keyakinan | P1 | [x] |
 | A2 | Analog | Penjelasan rumus kemiripan DTW | P1 | [x] |
-| A3 | Analog | Backtesting / validasi algoritma | P2 | [ ] |
+| A3 | Analog | Backtesting / validasi algoritma | P2 | [x] |
 | A4 | Analog | Legenda + sumbu grafik tumpang tindih | P0 | [x] |
-| A5 | Analog | Perbandingan per jenis gempa | P2 | [ ] |
+| A5 | Analog | Perbandingan per jenis gempa | P2 | [x] |
 | A6 | Analog | Penjelasan data kosong/tidak lengkap | P1 | [x] |
 | A7 | Analog | Panel keterbatasan DTW | P1 | [x] |
 | A8 | Analog | Timeline setelah kejadian lebih informatif | P1 | [x] |
 | A9 | Analog | Penjelasan anti kemiripan semu | P1 | [x] |
 | S1 | SitRep | Unduh PDF | P0 | [x] |
-| S2 | SitRep | Ekspor Word + salin | P1 | [ ] |
+| S2 | SitRep | Ekspor Word + salin | P1 | [x] |
 | S3 | SitRep | Persetujuan petugas (nama+instansi+waktu) | P0 | [x] |
-| S4 | SitRep | Riwayat laporan | P2 | [ ] |
+| S4 | SitRep | Riwayat laporan | P2 | [x] |
 | S5 | SitRep | Identitas petugas/instansi di laporan | P0 | [x] |
 | S6 | SitRep | Pisahkan "skenario" dari status resmi | P0 | [x] |
 | S7 | SitRep | Ganti klaim "dijamin benar" | P0 | [x] |
 | S8 | SitRep | Caveat angka penduduk ikut Impact | P1 | [x] |
 | L1 | Laporan | Pencarian laporan | P1 | [x] |
 | L2 | Laporan | Filter rentang tanggal | P1 | [x] |
-| L3 | Laporan | Filter jenis gempa | P2 | [ ] |
+| L3 | Laporan | Filter jenis gempa | P2 | [x] |
 | L4 | Laporan | Ekspor CSV | P1 | [x] |
 | L5 | Laporan | Tautan ke laporan sumber MAGMA | P1 | [x] |
 | L6 | Laporan | Audit urutan 00:00/24:00 & double count | P0 | [x] |
@@ -91,18 +91,18 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 | K5 | Keamanan | Cek kelengkapan .env.example | P0 | [x] |
 | K6 | Keamanan | Audit ulang dependensi | P0 | [x] |
 | K7 | Keamanan | Validasi input parameter baru | P0 | [x] |
-| K8 | Keamanan | HTTPS via Caddy saat demo daring | P1 | [ ] |
+| K8 | Keamanan | HTTPS via Caddy saat demo daring | P1 | [x] |
 | K9 | Keamanan | Kredensial tak di riwayat Git | P0 | [x] |
-| K10 | Keamanan | Verifikasi timeout/rate-limit/koneksi | P1 | [ ] |
-| X1 | Dokumen | docs/architecture.md | P0 | [ ] |
-| X2 | Dokumen | docs/methods-dtw.md | P1 | [ ] |
-| X3 | Dokumen | docs/methods-spatial.md | P1 | [ ] |
+| K10 | Keamanan | Verifikasi timeout/rate-limit/koneksi | P1 | [x] |
+| X1 | Dokumen | docs/architecture.md | P0 | [x] |
+| X2 | Dokumen | docs/methods-dtw.md | P1 | [x] |
+| X3 | Dokumen | docs/methods-spatial.md | P1 | [x] |
 | X4 | Dokumen | Update docs/api-usage.md | P0 | [x] |
 | X5 | Dokumen | Update docs/components.md | P0 | [x] |
-| X6 | Dokumen | Update docs/ai-usage.md | P1 | [ ] |
+| X6 | Dokumen | Update docs/ai-usage.md | P1 | [x] |
 | X7 | Dokumen | Update README (instalasi + Time Machine) | P0 | [x] |
-| X8 | Dokumen | docs/testing.md | P1 | [ ] |
-| X9 | Dokumen | docs/sustainability.md | P0 | [ ] |
+| X8 | Dokumen | docs/testing.md | P1 | [x] |
+| X9 | Dokumen | docs/sustainability.md | P0 | [x] |
 | X10 | Dokumen | Video demo | P1 | [ ] |
 
 ---
@@ -129,7 +129,7 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 **File:** `pages/Landing.jsx`, `App.jsx`, `theme.css`.
 **Verifikasi:** `/` landing, `/ringkasan` dashboard, semua NAV bekerja, SPA fallback backend tetap 200.
 
-### U3 — Kurangi ruang kosong `[ ]` P1
+### U3 — Kurangi ruang kosong `[x]` P1
 **Langkah:** audit tiap halaman; sesuaikan `max-width`, `gap`, tinggi kartu. Hindari kartu kosong besar.
 **File:** `theme.css`, halaman terkait.
 
@@ -138,7 +138,7 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 **Langkah:** naikkan label sumbu ke >=12, tooltip lebih besar, pastikan tetap muat di mobile.
 **File:** `components/StackedBarChart.jsx`, `LineChart.jsx`, `MapView.jsx`.
 
-### U5 — Tooltip/glosarium istilah `[ ]` P1
+### U5 — Tooltip/glosarium istilah `[x]` P1
 **Langkah:** buat `frontend/src/glossary.js` (VAR, VONA, KRB, DTW, z-score, noticenumber, level I–IV, Puncak) + komponen `Term.jsx` (ikon kecil + tooltip). Pasang pada istilah di halaman.
 **File:** `glossary.js`, `components/Term.jsx`, halaman terkait.
 
@@ -194,7 +194,7 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 **Langkah:** panel "Metode" berisi rumus `skor = 100 x (1 - d_best / d_worst)` + catatan bukan probabilitas.
 **File:** `pages/Analog.jsx`.
 
-### A3 — Backtesting `[ ]` P2
+### A3 — Backtesting `[x]` P2
 **Langkah:** skrip `backend/scripts/backtest_analog.py`: hit-rate kemiripan terhadap kejadian nyata; simpan ringkasan ke `docs/`.
 **File:** skrip baru, `docs/`.
 
@@ -203,7 +203,7 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 **Langkah:** tambah legenda (Kini vs analog), label sumbu X (tanggal) dan Y (z-score).
 **File:** `components/LineChart.jsx`, `pages/Analog.jsx`.
 
-### A5 — Perbandingan per jenis gempa `[ ]` P2
+### A5 — Perbandingan per jenis gempa `[x]` P2
 **Langkah:** tampilkan matriks query vs analog per jenis gempa.
 **File:** `pages/Analog.jsx`, `backend/app/main.py`.
 
@@ -246,7 +246,7 @@ Data yang dibutuhkan: BPS (penduduk desa), OSM (faskes/jalan/sungai), poligon KR
 **Langkah:** cetak via `window.print()` + CSS `@media print`, atau jsPDF. Tombol "Unduh PDF".
 **File:** `pages/Sitrep.jsx`, `theme.css` (print styles).
 
-### S2 — Ekspor Word + salin `[ ]` P1
+### S2 — Ekspor Word + salin `[x]` P1
 **Langkah:** ekspor `.doc` (HTML blob) + tombol salin ke clipboard.
 **File:** `pages/Sitrep.jsx`.
 
@@ -254,7 +254,7 @@ Data yang dibutuhkan: BPS (penduduk desa), OSM (faskes/jalan/sungai), poligon KR
 **Langkah:** form nama petugas + instansi + konfirmasi; tombol "Setujui" nonaktif sampai terisi; catat timestamp. (Saat ini "Setujui" hanya state lokal tanpa identitas.)
 **File:** `pages/Sitrep.jsx`.
 
-### S4 — Riwayat laporan `[ ]` P2
+### S4 — Riwayat laporan `[x]` P2
 **Langkah:** simpan draf yang disetujui (localStorage atau tabel DB), tampilkan daftar.
 **File:** `pages/Sitrep.jsx`, `backend/` (opsional).
 
@@ -287,7 +287,7 @@ Data yang dibutuhkan: BPS (penduduk desa), OSM (faskes/jalan/sungai), poligon KR
 **Langkah:** `start`/`end` di `/api/reports`.
 **File:** `pages/Laporan.jsx`, `backend/app/main.py`.
 
-### L3 — Filter jenis gempa `[ ]` P2
+### L3 — Filter jenis gempa `[x]` P2
 **Langkah:** `quake_type` filter.
 **File:** `pages/Laporan.jsx`, `backend/app/main.py`.
 
@@ -330,26 +330,26 @@ Data yang dibutuhkan: BPS (penduduk desa), OSM (faskes/jalan/sungai), poligon KR
 **Langkah:** validasi `q`/`start`/`end`/`quake_type` (panjang, format tanggal, pola) seperti pola `resolve_volcano_code`.
 **File:** `backend/app/main.py`, `backend/app/security.py`.
 
-### K8 — HTTPS saat demo `[ ]` P1
+### K8 — HTTPS saat demo `[x]` P1
 **Verifikasi:** Caddy otomatis TLS; profil `deploy` di `docker-compose.yml`.
 
 ### K9 — Kredensial tak di riwayat Git `[x]` P0
 **Bukti:** `git log --all` untuk `.env` dan pola secret = kosong (sudah dicek).
 
-### K10 — Timeout/rate-limit/koneksi `[ ]` P1
+### K10 — Timeout/rate-limit/koneksi `[x]` P1
 **Verifikasi:** `httpx` timeout 30s/connect 10s, retry 5xx 3x, hormati `Retry-After`; tambah test.
 
 ---
 
 ## 8. Dokumentasi & Keberlanjutan
 
-### X1 — docs/architecture.md `[ ]` P0
+### X1 — docs/architecture.md `[x]` P0
 Isi: diagram komponen, alur data (seed -> DB -> API -> UI), lapisan keamanan.
 
-### X2 — docs/methods-dtw.md `[ ]` P1
+### X2 — docs/methods-dtw.md `[x]` P1
 Isi: DTW multivariat, z-score, rumus skor, anti kebocoran (Time Machine).
 
-### X3 — docs/methods-spatial.md `[ ]` P1
+### X3 — docs/methods-spatial.md `[x]` P1
 Isi: KRB my-location, estimasi penduduk, keterbatasan (rujuk backlog bagian 4).
 
 ### X4 — Update docs/api-usage.md `[x]` P0
@@ -358,16 +358,16 @@ Tambah endpoint Time Machine + catatan.
 ### X5 — Update docs/components.md `[x]` P0
 Perbarui versi & lisensi ke kondisi terkini.
 
-### X6 — Update docs/ai-usage.md `[ ]` P1
+### X6 — Update docs/ai-usage.md `[x]` P1
 Catat penggunaan agen pengkodean & skill.
 
 ### X7 — Update README `[x]` P0
 Instalasi terbaru, modul Time Machine, rute baru.
 
-### X8 — docs/testing.md `[ ]` P1
+### X8 — docs/testing.md `[x]` P1
 Hasil uji fungsional: pytest, build, uji endpoint, uji UI.
 
-### X9 — docs/sustainability.md `[ ]` P0
+### X9 — docs/sustainability.md `[x]` P0
 Rencana pasca-API kompetisi: mode offline (seed), perluasan gunung api, sumber data pengganti.
 
 ### X10 — Video demo `[ ]` P1
@@ -449,3 +449,18 @@ Sebuah item boleh `[x]` hanya jika:
 | 12 Des 2026 | A7 | Panel keterbatasan DTW |
 | 12 Des 2026 | A8 | Timeline visual awal/puncak/akhir kejadian |
 | 12 Des 2026 | A9 | Panel anti kemiripan semu (z-score, non-overlap, exclude_last) |
+| 12 Des 2026 | X1 | `docs/architecture.md` (komponen, alur data, keamanan) |
+| 12 Des 2026 | X2 | `docs/methods-dtw.md` (DTW + anti kebocoran) |
+| 12 Des 2026 | X3 | `docs/methods-spatial.md` (KRB, estimasi penduduk, backlog) |
+| 12 Des 2026 | X6 | `docs/ai-usage.md` diperbarui (skill + Time Machine + verifikasi UI) |
+| 12 Des 2026 | X8 | `docs/testing.md` (45 test + uji endpoint + uji UI) |
+| 12 Des 2026 | X9 | `docs/sustainability.md` (mode offline, perluasan, serah terima) |
+| 12 Des 2026 | K8 | Caddy profil deploy, TLS otomatis, target `backend:8000` |
+| 12 Des 2026 | K10 | `test_client.py`: cooldown, throttle, parsing waktu, offline |
+| 12 Des 2026 | U3 | Rapatkan spacing (page padding, gap landing) |
+| 12 Des 2026 | U5 | Glosarium + komponen `Term` (DTW, z-score, KRB, VAR) |
+| 12 Des 2026 | A3 | `scripts/backtest_analog.py` + `docs/backtest-result.md` (38.9% vs 17.6%) |
+| 12 Des 2026 | A5 | Tabel perbandingan per jenis gempa (kini vs analog vs selisih) |
+| 12 Des 2026 | S2 | Ekspor Word (.doc) + salin teks |
+| 12 Des 2026 | S4 | Riwayat laporan disetujui (localStorage, muat/hapus) |
+| 12 Des 2026 | L3 | Filter jenis gempa di Laporan (backend + UI) |

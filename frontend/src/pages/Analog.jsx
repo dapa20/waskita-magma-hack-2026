@@ -3,9 +3,58 @@ import { useVolcano } from "../App.jsx";
 import { LEVEL_TEXT, fmtDate, useApi } from "../api.js";
 import LineChart from "../components/LineChart.jsx";
 import { Empty, ErrorState, Loading } from "../components/State.jsx";
+import Term from "../components/Term.jsx";
 
 const WINDOWS = [7, 14, 21, 30];
 const HORIZONS = [7, 14, 30];
+
+function PerTypeTable({ current = {}, match = {} }) {
+  const names = Array.from(new Set([...Object.keys(current || {}), ...Object.keys(match || {})]));
+  if (names.length === 0) {
+    return <div className="small">Tidak ada data jenis gempa pada jendela ini.</div>;
+  }
+  const rows = names
+    .map((name) => ({
+      name,
+      now: current?.[name] || 0,
+      past: match?.[name] || 0,
+    }))
+    .sort((a, b) => b.now + b.past - (a.now + a.past));
+
+  return (
+    <div className="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Jenis gempa</th>
+            <th className="num">Kini</th>
+            <th className="num">Analog</th>
+            <th className="num">Selisih</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => {
+            const diff = row.now - row.past;
+            return (
+              <tr key={row.name}>
+                <td>{row.name}</td>
+                <td className="num">{row.now}</td>
+                <td className="num">{row.past}</td>
+                <td
+                  className="num"
+                  style={{ color: diff > 0 ? "var(--fire)" : diff < 0 ? "var(--l1)" : "inherit" }}
+                >
+                  {diff > 0 ? "+" : ""}
+                  {diff}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 export default function Analog() {
   const { code } = useVolcano();
@@ -49,8 +98,8 @@ export default function Analog() {
         <h1>Analog Engine</h1>
         <p>
           Membandingkan pola {windowSize} hari terakhir dengan seluruh riwayat gunung
-          api yang sama memakai Dynamic Time Warping. Skor menunjukkan kesamaan pola
-          data — bukan peluang kejadian.
+          api yang sama memakai <Term term="DTW" />. Skor menunjukkan kesamaan pola
+          data, bukan peluang kejadian.
         </p>
       </div>
 
@@ -142,8 +191,8 @@ export default function Analog() {
           <div>
             <h3>Rumus kemiripan</h3>
             <p className="small">
-              Tiap jenis gempa dinormalisasi z-score, lalu jendela kondisi kini
-              dibandingkan dengan semua jendela historis memakai DTW multivariat. Skor =
+              Tiap jenis gempa dinormalisasi <Term term="z-score" />, lalu jendela kondisi kini
+              dibandingkan dengan semua jendela historis memakai <Term term="DTW" />. Skor =
               100 x (1 - jarak_terbaik / jarak_terburuk). Nilai 100% berarti pola paling
               mirip di antara kandidat pada pencarian itu, bukan peluang letusan.
             </p>
@@ -267,6 +316,9 @@ export default function Analog() {
               <span>level aktivitas</span>
             </div>
           </div>
+
+          <h3 style={{ margin: "4px 0 8px", fontSize: 13 }}>Perbandingan per jenis gempa</h3>
+          <PerTypeTable current={data?.current?.by_type} match={active.by_type} />
 
           {active.level_changes.length > 0 ? (
             <table>

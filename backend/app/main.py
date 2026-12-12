@@ -280,6 +280,26 @@ def analog(
     result = find_analogs(session, volcano_code, window=window, horizon=horizon, top_k=top_k)
     latest = _latest_report(session, volcano_code)
 
+    series = build_daily_series(session, volcano_code)
+
+    def type_totals(start, stop) -> dict[str, int]:
+        if start not in series.dates or stop not in series.dates:
+            return {}
+        begin = series.dates.index(start)
+        finish = series.dates.index(stop)
+        totals: dict[str, int] = {}
+        for row in series.matrix[begin : finish + 1]:
+            for index, value in enumerate(row):
+                if value:
+                    totals[series.types[index]] = totals.get(series.types[index], 0) + int(value)
+        return dict(sorted(totals.items(), key=lambda item: -item[1]))
+
+    current_by_type = (
+        type_totals(result.current_start, result.current_end)
+        if result.current_start and result.current_end
+        else {}
+    )
+
     return {
         "volcano_code": volcano_code,
         "window": result.window,
@@ -287,6 +307,7 @@ def analog(
         "current": {
             "start": result.current_start.isoformat() if result.current_start else None,
             "end": result.current_end.isoformat() if result.current_end else None,
+            "by_type": current_by_type,
         },
         "sample_size": result.sample_size,
         "confidence": result.confidence,
@@ -304,6 +325,7 @@ def analog(
                 "level_end": match.level_end,
                 "level_changes": match.level_changes,
                 "noticenumber": match.notice,
+                "by_type": type_totals(match.start_date, match.end_date),
             }
             for match in result.matches
         ],
@@ -390,6 +412,7 @@ def reports(
     q: str | None = Query(default=None, max_length=100),
     start: date | None = Query(default=None),
     end: date | None = Query(default=None),
+    quake_type: str | None = Query(default=None, max_length=48),
     session: Session = Depends(get_session),
 ) -> dict[str, object]:
     volcano_code = _resolve_code(session, code)
@@ -404,6 +427,12 @@ def reports(
         stmt = stmt.where(VolcanoReport.report_date >= start)
     if end is not None:
         stmt = stmt.where(VolcanoReport.report_date <= end)
+    if quake_type and quake_type.strip():
+        notices = select(SeismicSeries.noticenumber).where(
+            SeismicSeries.code == volcano_code,
+            SeismicSeries.quake_type == quake_type.strip(),
+        )
+        stmt = stmt.where(VolcanoReport.noticenumber.in_(notices))
     if q and q.strip():
         like = f"%{q.strip()}%"
         stmt = stmt.where(

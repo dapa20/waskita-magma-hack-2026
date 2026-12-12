@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useVolcano } from "../App.jsx";
 import { fmtDateTime, useApi } from "../api.js";
 import { ErrorState, Loading } from "../components/State.jsx";
@@ -10,6 +10,7 @@ const STEPS = [
 ];
 
 const STEP_LABEL = Object.fromEntries(STEPS.map((step) => [step.key, step.label]));
+const HISTORY_KEY = "waskita-sitrep-history";
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -27,6 +28,14 @@ export default function Sitrep() {
   const [officer, setOfficer] = useState("");
   const [agency, setAgency] = useState("");
   const [edited, setEdited] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const [history, setHistory] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  });
   const { data, loading, error, reload } = useApi(`/api/sitrep?code=${code}&impact_step=${step}`, [step]);
 
   const text = edited ?? data?.text ?? "";
@@ -34,9 +43,28 @@ export default function Sitrep() {
 
   const approve = () => {
     if (!canApprove) return;
+    const at = new Date().toISOString();
     setApproved(true);
-    setApprovedAt(new Date().toISOString());
+    setApprovedAt(at);
+    const entry = {
+      id: `${code}-${step}-${at}`,
+      code,
+      step,
+      officer: officer.trim(),
+      agency: agency.trim(),
+      at,
+      text,
+    };
+    setHistory((list) => [entry, ...list].slice(0, 20));
   };
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    } catch {
+      /* penyimpanan penuh atau ditolak: riwayat hanya di memori */
+    }
+  }, [history]);
 
   const download = () => {
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
@@ -46,6 +74,54 @@ export default function Sitrep() {
     anchor.download = `sitrep-${code}-${new Date().toISOString().slice(0, 10)}.txt`;
     anchor.click();
     URL.revokeObjectURL(url);
+  };
+
+  const exportWord = () => {
+    const identity = officer || agency
+      ? `<p>Disusun oleh: ${escapeHtml(officer || "-")}${agency ? `, ${escapeHtml(agency)}` : ""}</p>`
+      : "";
+    const statusLine = approved
+      ? `<p>Status: DISETUJUI petugas pada ${escapeHtml(fmtDateTime(approvedAt))}</p>`
+      : `<p>Status: DRAF, menunggu tinjauan petugas</p>`;
+    const facts = (data?.facts || [])
+      .map(
+        (fact) =>
+          `<tr><td>${fact.n}</td><td>${escapeHtml(fact.label)}</td><td>${escapeHtml(
+            fact.value
+          )}</td><td>${escapeHtml(fact.source)}</td></tr>`
+      )
+      .join("");
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Laporan Situasi ${escapeHtml(
+      code
+    )}</title></head><body style="font-family:Arial,sans-serif;font-size:11pt">
+      <h1 style="font-size:15pt">Laporan Situasi Gunung Api ${escapeHtml(code)}</h1>
+      <p>Skenario dampak ${escapeHtml(STEP_LABEL[step] || step)} (simulasi, bukan status resmi)</p>
+      ${identity}${statusLine}
+      <p>Disusun sistem: ${escapeHtml(fmtDateTime(data?.generated_at))}</p>
+      <pre style="white-space:pre-wrap;font-family:Arial,sans-serif;font-size:11pt">${escapeHtml(text)}</pre>
+      <h2 style="font-size:12pt">Sumber angka</h2>
+      <table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-size:10pt">
+        <tr><th>No</th><th>Butir</th><th>Nilai</th><th>Sumber</th></tr>${facts}
+      </table>
+      <p style="font-size:9pt;color:#555">Aplikasi ini bukan kanal peringatan resmi PVMBG. Setiap angka tertelusur ke sumber dan wajib ditinjau petugas.</p>
+    </body></html>`;
+    const blob = new Blob([html], { type: "application/msword" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `sitrep-${code}-${new Date().toISOString().slice(0, 10)}.doc`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const copyText = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
   };
 
   const exportPdf = () => {
@@ -209,6 +285,12 @@ export default function Sitrep() {
                 <button className="btn" onClick={exportPdf} type="button">
                   Unduh PDF
                 </button>
+                <button className="btn" onClick={exportWord} type="button">
+                  Unduh Word
+                </button>
+                <button className="btn ghost" onClick={copyText} type="button">
+                  {copied ? "Tersalin" : "Salin teks"}
+                </button>
                 <button className="btn ghost" onClick={download} type="button">
                   Unduh .txt
                 </button>
@@ -255,6 +337,49 @@ export default function Sitrep() {
             mengikuti keterbatasan Impact Simulator (perkiraan tingkat kecamatan, belum
             diverifikasi BPS). Aplikasi ini bukan kanal peringatan resmi PVMBG.
           </div>
+
+          <h2 style={{ marginTop: 18 }}>Riwayat laporan disetujui</h2>
+          {history.length === 0 ? (
+            <div className="small">Belum ada laporan disetujui. Riwayat tersimpan di peramban ini.</div>
+          ) : (
+            <ul className="history-list">
+              {history.map((entry) => (
+                <li key={entry.id}>
+                  <div>
+                    <b style={{ fontWeight: 600 }}>
+                      Skenario {STEP_LABEL[entry.step] || entry.step}
+                    </b>
+                    <div className="small">
+                      {entry.officer} · {entry.agency} · {fmtDateTime(entry.at)}
+                    </div>
+                  </div>
+                  <div className="history-actions">
+                    <button
+                      className="btn ghost"
+                      type="button"
+                      onClick={() => {
+                        setStep(entry.step);
+                        setOfficer(entry.officer);
+                        setAgency(entry.agency);
+                        setEdited(entry.text);
+                        setApproved(true);
+                        setApprovedAt(entry.at);
+                      }}
+                    >
+                      Muat
+                    </button>
+                    <button
+                      className="btn ghost"
+                      type="button"
+                      onClick={() => setHistory((list) => list.filter((item) => item.id !== entry.id))}
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
     </>

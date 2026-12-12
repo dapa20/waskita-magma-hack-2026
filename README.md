@@ -142,10 +142,10 @@ database, tidak memanggil MAGMA. Berguna saat kredensial berakhir (14 Des 07.00 
 | `GET /api/volcanoes` | Gunung api yang punya data di basis data |
 | `GET /api/summary?code=MER` | Level, tanggal berlaku, laporan terakhir, rekomendasi verbatim, gempa 24 jam |
 | `GET /api/series?code=MER&days=14` | Seri harian per jenis gempa + penanda `complete` |
-| `GET /api/analog?code=MER&window=14&horizon=14` | Analog DTW + kronologi setelahnya |
+| `GET /api/analog?code=MER&window=14&horizon=14` | Analog DTW + kronologi setelahnya + agregat per jenis gempa |
 | `GET /api/analog/overlay?code=MER&window=14` | Deret ternormalisasi untuk grafik tumpang tindih |
 | `GET /api/impact?code=MER` | Dampak per skenario zona KRB + radius resmi |
-| `GET /api/reports?code=MER&limit=15` | Arsip VAR + gempa terparsing |
+| `GET /api/reports?code=MER&limit=15&q=&start=&end=&quake_type=` | Arsip VAR + gempa terparsing (cari, filter tanggal/jenis) |
 | `GET /api/sitrep?code=MER&impact_step=siaga` | Draf laporan + panel sumber angka |
 | `GET /api/timemachine/events?code=MER` | Daftar kejadian masa lalu (klaster puncak gempa) |
 | `GET /api/timemachine/replay?code=MER&start=&end=&window=&threshold=` | Putar ulang per hari tanpa kebocoran masa depan |
@@ -219,6 +219,11 @@ pm audit 0 temuan (lihat docs/security/SUMMARY.md) |
 
 Dokumen pendukung:
 
+- docs/architecture.md — komponen, alur data, lapisan keamanan.
+- docs/methods-dtw.md — metode Dynamic Time Warping dan Time Machine.
+- docs/methods-spatial.md — analisis spasial dan estimasi penduduk.
+- docs/testing.md — hasil pengujian fungsional.
+- docs/sustainability.md — rencana pasca-kompetisi (mode offline).
 - docs/components.md — daftar komponen, versi, sumber, lisensi.
 - docs/ai-usage.md — asisten AI yang dipakai dan kegunaannya.
 - docs/security/SUMMARY.md — hasil audit dan tindakan perbaikan.

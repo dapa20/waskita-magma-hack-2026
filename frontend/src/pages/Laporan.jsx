@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { useVolcano } from "../App.jsx";
 import { fmtDate, noticeTime, useApi } from "../api.js";
 import { Empty, ErrorState, Loading } from "../components/State.jsx";
+import Term from "../components/Term.jsx";
 
 const MAGMA_API = "https://vsi.esdm.go.id/data/api/v2/volcano/var";
 
@@ -33,8 +34,10 @@ export default function Laporan() {
   const [query, setQuery] = useState("");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
+  const [quakeType, setQuakeType] = useState("");
   const [open, setOpen] = useState(null);
   const [copied, setCopied] = useState(null);
+  const typesApi = useApi(`/api/series?code=${code}&days=400`);
 
   useEffect(() => {
     const id = setTimeout(() => setQuery(rawQuery.trim()), 350);
@@ -45,9 +48,11 @@ export default function Laporan() {
   if (query) params.set("q", query);
   if (start) params.set("start", start);
   if (end) params.set("end", end);
+  if (quakeType) params.set("quake_type", quakeType);
   const path = `/api/reports?${params.toString()}`;
 
-  const { data, loading, error, reload } = useApi(path, [query, start, end, limit]);
+  const { data, loading, error, reload } = useApi(path, [query, start, end, quakeType, limit]);
+  const quakeTypes = typesApi.data?.types || [];
 
   const items = data?.items || [];
   const totalEvents = useMemo(
@@ -79,6 +84,7 @@ export default function Laporan() {
     setRawQuery("");
     setStart("");
     setEnd("");
+    setQuakeType("");
   };
 
   return (
@@ -86,8 +92,8 @@ export default function Laporan() {
       <div className="page-head">
         <h1>Laporan aktivitas (VAR)</h1>
         <p>
-          Arsip laporan aktivitas gunung api dari MAGMA, sudah diparse menjadi jenis
-          gempa terstruktur. Telusuri sumber angka yang dipakai modul lain.
+          Arsip <Term term="VAR" /> dari MAGMA, sudah diparse menjadi jenis gempa
+          terstruktur. Telusuri sumber angka yang dipakai modul lain.
         </p>
       </div>
 
@@ -121,6 +127,21 @@ export default function Laporan() {
             min={start || undefined}
             onChange={(event) => setEnd(event.target.value)}
           />
+        </div>
+        <div className="filter-field">
+          <label htmlFor="var-type">Jenis gempa</label>
+          <select
+            id="var-type"
+            value={quakeType}
+            onChange={(event) => setQuakeType(event.target.value)}
+          >
+            <option value="">Semua jenis</option>
+            {quakeTypes.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="filter-field">
           <label htmlFor="var-limit">Jumlah</label>
