@@ -569,3 +569,45 @@ a.card:hover {
   a.card:hover, .btn:hover { transform: none; }
   .loading-bar { animation: none; }
 }
+
+/* ---- Method grid (Analog) ---- */
+.method-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px 24px;
+}
+.method-grid h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.method-grid p { margin: 0; line-height: 1.6; }
+
+/* ---- Timeline (Analog) ---- */
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 16px;
+  flex-wrap: wrap;
+}
+.timeline-node {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.timeline-node b { font-size: 13px; letter-spacing: -0.01em; }
+.timeline-node.peak { border-color: var(--fire); }
+.timeline-node.peak b { color: var(--fire); }
+.timeline-track {
+  flex: 1;
+  min-width: 24px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--line), var(--muted), var(--line));
+  border-radius: 2px;
+}

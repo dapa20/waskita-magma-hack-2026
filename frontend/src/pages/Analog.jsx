@@ -106,7 +106,14 @@ export default function Analog() {
                   : "—"}
               </dd>
               <dt>Keyakinan</dt>
-              <dd style={{ textTransform: "capitalize" }}>{data?.confidence || "—"}</dd>
+              <dd style={{ textTransform: "capitalize" }}>
+                {data?.confidence || "—"}
+                <span className="small">
+                  {" "}
+                  (dasar: {data?.sample_size || 0} hari, minimal 40 hari untuk pencarian
+                  layak)
+                </span>
+              </dd>
             </dl>
           </div>
         </section>
@@ -128,6 +135,48 @@ export default function Analog() {
 
       {result.loading && <Loading text="Mencari analog…" />}
       {result.error && <ErrorState message={result.error} onRetry={result.reload} />}
+
+      <section className="card" style={{ marginTop: 16 }}>
+        <h2>Cara membaca skor dan batasannya</h2>
+        <div className="method-grid">
+          <div>
+            <h3>Rumus kemiripan</h3>
+            <p className="small">
+              Tiap jenis gempa dinormalisasi z-score, lalu jendela kondisi kini
+              dibandingkan dengan semua jendela historis memakai DTW multivariat. Skor =
+              100 x (1 - jarak_terbaik / jarak_terburuk). Nilai 100% berarti pola paling
+              mirip di antara kandidat pada pencarian itu, bukan peluang letusan.
+            </p>
+          </div>
+          <div>
+            <h3>Menghindari kemiripan semu</h3>
+            <p className="small">
+              Normalisasi z-score mencegah jenis gempa berangka besar mendominasi. DTW
+              toleran terhadap pergeseran dan beda kecepatan pola. Kandidat yang tumpang
+              tindih dibuang agar satu kejadian muncul sekali, dan hari terakhir
+              dikecualikan dari pencarian agar tidak mencocokkan data dengan dirinya
+              sendiri.
+            </p>
+          </div>
+          <div>
+            <h3>Data kosong dan tidak lengkap</h3>
+            <p className="small">
+              Hari tanpa laporan dilewati, bukan diisi nol, karena ketiadaan laporan
+              berarti data tidak tersedia, bukan berarti tidak ada gempa. Hari berjalan
+              yang belum mencakup 24 jam ditandai pada grafik.
+            </p>
+          </div>
+          <div>
+            <h3>Keterbatasan DTW</h3>
+            <p className="small">
+              Hasil bergantung pada panjang dan kualitas riwayat. Riwayat pendek membuat
+              analog kurang andal dan ditandai keyakinan rendah. DTW tidak memahami
+              makna fisik parameter, hanya bentuk pola, sehingga tetap perlu penilaian
+              ahli.
+            </p>
+          </div>
+        </div>
+      </section>
 
       <section className="card" style={{ marginTop: 16 }}>
         <h2>Kejadian historis termirip</h2>
@@ -176,6 +225,28 @@ export default function Analog() {
       {active && (
         <section className="card" style={{ marginTop: 16 }}>
           <h2>Garis waktu setelah kejadian terpilih</h2>
+
+          <div className="timeline" aria-label="Garis waktu kejadian">
+            <span className="timeline-node start">
+              <b>{fmtDate(active.start_date, { day: "numeric", month: "short" })}</b>
+              <span className="small">Awal jendela</span>
+            </span>
+            <span className="timeline-track" />
+            <span className="timeline-node peak">
+              <b>
+                {active.peak_date
+                  ? fmtDate(active.peak_date, { day: "numeric", month: "short" })
+                  : "—"}
+              </b>
+              <span className="small">Puncak {active.peak_total} gempa</span>
+            </span>
+            <span className="timeline-track" />
+            <span className="timeline-node end">
+              <b>{fmtDate(active.end_date, { day: "numeric", month: "short" })}</b>
+              <span className="small">Akhir jendela</span>
+            </span>
+          </div>
+
           <div className="stat-row" style={{ marginBottom: 12 }}>
             <div className="stat">
               <b>{active.similarity}%</b>

@@ -61,15 +61,15 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 | D4 | Dashboard | Grafik distribusi jenis gempa | P1 | [x] |
 | D5 | Dashboard | Peta lokasi gunung api | P1 | [x] |
 | D6 | Dashboard | Penanda data kedaluwarsa otomatis | P0 | [x] |
-| A1 | Analog | Dasar indikator keyakinan | P1 | [ ] |
-| A2 | Analog | Penjelasan rumus kemiripan DTW | P1 | [ ] |
+| A1 | Analog | Dasar indikator keyakinan | P1 | [x] |
+| A2 | Analog | Penjelasan rumus kemiripan DTW | P1 | [x] |
 | A3 | Analog | Backtesting / validasi algoritma | P2 | [ ] |
 | A4 | Analog | Legenda + sumbu grafik tumpang tindih | P0 | [x] |
 | A5 | Analog | Perbandingan per jenis gempa | P2 | [ ] |
-| A6 | Analog | Penjelasan data kosong/tidak lengkap | P1 | [ ] |
-| A7 | Analog | Panel keterbatasan DTW | P1 | [ ] |
-| A8 | Analog | Timeline setelah kejadian lebih informatif | P1 | [ ] |
-| A9 | Analog | Penjelasan anti kemiripan semu | P1 | [ ] |
+| A6 | Analog | Penjelasan data kosong/tidak lengkap | P1 | [x] |
+| A7 | Analog | Panel keterbatasan DTW | P1 | [x] |
+| A8 | Analog | Timeline setelah kejadian lebih informatif | P1 | [x] |
+| A9 | Analog | Penjelasan anti kemiripan semu | P1 | [x] |
 | S1 | SitRep | Unduh PDF | P0 | [x] |
 | S2 | SitRep | Ekspor Word + salin | P1 | [ ] |
 | S3 | SitRep | Persetujuan petugas (nama+instansi+waktu) | P0 | [x] |
@@ -186,11 +186,11 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 
 ## 3. Analog Engine
 
-### A1 — Dasar indikator keyakinan `[ ]` P1
+### A1 — Dasar indikator keyakinan `[x]` P1
 **Langkah:** tampilkan `sample_size`, jumlah kandidat, dan ambang heuristik (>=400 hari = "sedang/tinggi") di UI agar dasar terlihat.
 **File:** `pages/Analog.jsx`, `backend/app/analysis/analog.py` (tambah info bila perlu).
 
-### A2 — Penjelasan rumus kemiripan `[ ]` P1
+### A2 — Penjelasan rumus kemiripan `[x]` P1
 **Langkah:** panel "Metode" berisi rumus `skor = 100 x (1 - d_best / d_worst)` + catatan bukan probabilitas.
 **File:** `pages/Analog.jsx`.
 
@@ -207,19 +207,19 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 **Langkah:** tampilkan matriks query vs analog per jenis gempa.
 **File:** `pages/Analog.jsx`, `backend/app/main.py`.
 
-### A6 — Penjelasan data kosong `[ ]` P1
+### A6 — Penjelasan data kosong `[x]` P1
 **Langkah:** catatan bahwa hari tanpa laporan dilewati (bukan nol) — rujuk `analysis/series.py`.
 **File:** `pages/Analog.jsx`.
 
-### A7 — Keterbatasan DTW `[ ]` P1
+### A7 — Keterbatasan DTW `[x]` P1
 **Langkah:** panel singkat: sensitif normalisasi, butuh riwayat panjang, bukan prediksi.
 **File:** `pages/Analog.jsx`.
 
-### A8 — Timeline lebih informatif `[ ]` P1
+### A8 — Timeline lebih informatif `[x]` P1
 **Langkah:** visual garis waktu kejadian (level + puncak) memakai data yang sudah ada.
 **File:** `pages/Analog.jsx`.
 
-### A9 — Anti kemiripan semu `[ ]` P1
+### A9 — Anti kemiripan semu `[x]` P1
 **Langkah:** jelaskan z-score, non-overlap, `exclude_last`.
 **File:** `pages/Analog.jsx`.
 
@@ -443,3 +443,9 @@ Sebuah item boleh `[x]` hanya jika:
 | 12 Des 2026 | L5 | Tautan sumber MAGMA + salin nomor laporan |
 | 12 Des 2026 | K7 | Validasi q (panjang), start/end (format + urutan) + test |
 | 12 Des 2026 | — | Polish visual: gradient halus, radius 16, hover lift, focus ring, reduced-motion |
+| 12 Des 2026 | A1 | Dasar keyakinan ditampilkan (sample_size + ambang 40 hari) |
+| 12 Des 2026 | A2 | Panel metode: rumus skor 100 x (1 - d_best/d_worst) |
+| 12 Des 2026 | A6 | Panel penjelasan hari tanpa laporan dilewati (bukan nol) |
+| 12 Des 2026 | A7 | Panel keterbatasan DTW |
+| 12 Des 2026 | A8 | Timeline visual awal/puncak/akhir kejadian |
+| 12 Des 2026 | A9 | Panel anti kemiripan semu (z-score, non-overlap, exclude_last) |
