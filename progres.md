@@ -70,19 +70,19 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 | A7 | Analog | Panel keterbatasan DTW | P1 | [ ] |
 | A8 | Analog | Timeline setelah kejadian lebih informatif | P1 | [ ] |
 | A9 | Analog | Penjelasan anti kemiripan semu | P1 | [ ] |
-| S1 | SitRep | Unduh PDF | P0 | [ ] |
+| S1 | SitRep | Unduh PDF | P0 | [x] |
 | S2 | SitRep | Ekspor Word + salin | P1 | [ ] |
-| S3 | SitRep | Persetujuan petugas (nama+instansi+waktu) | P0 | [ ] |
+| S3 | SitRep | Persetujuan petugas (nama+instansi+waktu) | P0 | [x] |
 | S4 | SitRep | Riwayat laporan | P2 | [ ] |
-| S5 | SitRep | Identitas petugas/instansi di laporan | P0 | [ ] |
+| S5 | SitRep | Identitas petugas/instansi di laporan | P0 | [x] |
 | S6 | SitRep | Pisahkan "skenario" dari status resmi | P0 | [x] |
 | S7 | SitRep | Ganti klaim "dijamin benar" | P0 | [x] |
-| S8 | SitRep | Caveat angka penduduk ikut Impact | P1 | [ ] |
-| L1 | Laporan | Pencarian laporan | P1 | [ ] |
-| L2 | Laporan | Filter rentang tanggal | P1 | [ ] |
+| S8 | SitRep | Caveat angka penduduk ikut Impact | P1 | [x] |
+| L1 | Laporan | Pencarian laporan | P1 | [x] |
+| L2 | Laporan | Filter rentang tanggal | P1 | [x] |
 | L3 | Laporan | Filter jenis gempa | P2 | [ ] |
-| L4 | Laporan | Ekspor CSV | P1 | [ ] |
-| L5 | Laporan | Tautan ke laporan sumber MAGMA | P1 | [ ] |
+| L4 | Laporan | Ekspor CSV | P1 | [x] |
+| L5 | Laporan | Tautan ke laporan sumber MAGMA | P1 | [x] |
 | L6 | Laporan | Audit urutan 00:00/24:00 & double count | P0 | [x] |
 | K1 | Keamanan | Verifikasi secret/token hanya backend | P0 | [x] |
 | K2 | Keamanan | Verifikasi cache DB berjalan | P0 | [x] |
@@ -90,7 +90,7 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 | K4 | Keamanan | Verifikasi polling >=3 dtk & throttle | P0 | [x] |
 | K5 | Keamanan | Cek kelengkapan .env.example | P0 | [x] |
 | K6 | Keamanan | Audit ulang dependensi | P0 | [x] |
-| K7 | Keamanan | Validasi input parameter baru | P0 | [ ] |
+| K7 | Keamanan | Validasi input parameter baru | P0 | [x] |
 | K8 | Keamanan | HTTPS via Caddy saat demo daring | P1 | [ ] |
 | K9 | Keamanan | Kredensial tak di riwayat Git | P0 | [x] |
 | K10 | Keamanan | Verifikasi timeout/rate-limit/koneksi | P1 | [ ] |
@@ -241,7 +241,7 @@ Data yang dibutuhkan: BPS (penduduk desa), OSM (faskes/jalan/sungai), poligon KR
 
 ## 5. Auto-SitRep
 
-### S1 — Unduh PDF `[ ]` P0
+### S1 — Unduh PDF `[x]` P0
 **Kondisi sekarang:** hanya unduh `.txt` (`pages/Sitrep.jsx`).
 **Langkah:** cetak via `window.print()` + CSS `@media print`, atau jsPDF. Tombol "Unduh PDF".
 **File:** `pages/Sitrep.jsx`, `theme.css` (print styles).
@@ -250,7 +250,7 @@ Data yang dibutuhkan: BPS (penduduk desa), OSM (faskes/jalan/sungai), poligon KR
 **Langkah:** ekspor `.doc` (HTML blob) + tombol salin ke clipboard.
 **File:** `pages/Sitrep.jsx`.
 
-### S3 — Persetujuan petugas `[ ]` P0
+### S3 — Persetujuan petugas `[x]` P0
 **Langkah:** form nama petugas + instansi + konfirmasi; tombol "Setujui" nonaktif sampai terisi; catat timestamp. (Saat ini "Setujui" hanya state lokal tanpa identitas.)
 **File:** `pages/Sitrep.jsx`.
 
@@ -258,7 +258,7 @@ Data yang dibutuhkan: BPS (penduduk desa), OSM (faskes/jalan/sungai), poligon KR
 **Langkah:** simpan draf yang disetujui (localStorage atau tabel DB), tampilkan daftar.
 **File:** `pages/Sitrep.jsx`, `backend/` (opsional).
 
-### S5 — Identitas petugas di laporan `[ ]` P0
+### S5 — Identitas petugas di laporan `[x]` P0
 **Langkah:** cetak nama+instansi+waktu di header/footer laporan.
 **File:** `pages/Sitrep.jsx`, `backend/app/analysis/sitrep.py` (opsional).
 
@@ -271,7 +271,7 @@ Data yang dibutuhkan: BPS (penduduk desa), OSM (faskes/jalan/sungai), poligon KR
 **Langkah:** ganti ke "setiap angka tertelusur ke sumber dan wajib ditinjau petugas".
 **File:** `pages/Sitrep.jsx`.
 
-### S8 — Caveat angka penduduk `[ ]` P1
+### S8 — Caveat angka penduduk `[x]` P1
 **Langkah:** catatan angka penduduk mengikuti keterbatasan Impact (perkiraan, belum BPS).
 **File:** `pages/Sitrep.jsx`.
 
@@ -279,11 +279,11 @@ Data yang dibutuhkan: BPS (penduduk desa), OSM (faskes/jalan/sungai), poligon KR
 
 ## 6. Laporan aktivitas (VAR)
 
-### L1 — Pencarian `[ ]` P1
+### L1 — Pencarian `[x]` P1
 **Langkah:** input `q`; filter noticenumber/tanggal/teks. Perlu dukungan backend `/api/reports?q=`.
 **File:** `pages/Laporan.jsx`, `backend/app/main.py`.
 
-### L2 — Filter rentang tanggal `[ ]` P1
+### L2 — Filter rentang tanggal `[x]` P1
 **Langkah:** `start`/`end` di `/api/reports`.
 **File:** `pages/Laporan.jsx`, `backend/app/main.py`.
 
@@ -291,11 +291,11 @@ Data yang dibutuhkan: BPS (penduduk desa), OSM (faskes/jalan/sungai), poligon KR
 **Langkah:** `quake_type` filter.
 **File:** `pages/Laporan.jsx`, `backend/app/main.py`.
 
-### L4 — Ekspor CSV `[ ]` P1
+### L4 — Ekspor CSV `[x]` P1
 **Langkah:** tombol ekspor CSV dari data terfilter.
 **File:** `pages/Laporan.jsx`.
 
-### L5 — Tautan ke sumber MAGMA `[ ]` P1
+### L5 — Tautan ke sumber MAGMA `[x]` P1
 **Langkah:** konfirmasi pola URL laporan dari dokumentasi, lalu tautan per laporan.
 **File:** `pages/Laporan.jsx`.
 
@@ -326,7 +326,7 @@ Data yang dibutuhkan: BPS (penduduk desa), OSM (faskes/jalan/sungai), poligon KR
 ### K6 — Audit dependensi `[x]` P0
 **Kondisi sekarang:** ada di `docs/security/` (0 kerentanan). Jalankan ulang, perbarui tanggal.
 
-### K7 — Validasi input baru `[ ]` P0
+### K7 — Validasi input baru `[x]` P0
 **Langkah:** validasi `q`/`start`/`end`/`quake_type` (panjang, format tanggal, pola) seperti pola `resolve_volcano_code`.
 **File:** `backend/app/main.py`, `backend/app/security.py`.
 
@@ -433,3 +433,13 @@ Sebuah item boleh `[x]` hanya jika:
 | 12 Des 2026 | D3 | Badge kelengkapan data (%) dari jam noticenumber |
 | 12 Des 2026 | D4 | Bar proporsi per jenis gempa di tabel distribusi |
 | 12 Des 2026 | D5 | Peta lokasi gunung api + jangkauan kecamatan di dashboard |
+| 12 Des 2026 | S1 | Unduh PDF (print view berisi identitas, status, sumber angka) |
+| 12 Des 2026 | S3 | Persetujuan butuh nama petugas + instansi + timestamp |
+| 12 Des 2026 | S5 | Identitas penyusun tercetak di laporan PDF |
+| 12 Des 2026 | S8 | Caveat angka penduduk Impact di banner SitRep |
+| 12 Des 2026 | L1 | Pencarian laporan (q, debounce) |
+| 12 Des 2026 | L2 | Filter rentang tanggal (start/end) |
+| 12 Des 2026 | L4 | Ekspor CSV laporan terfilter |
+| 12 Des 2026 | L5 | Tautan sumber MAGMA + salin nomor laporan |
+| 12 Des 2026 | K7 | Validasi q (panjang), start/end (format + urutan) + test |
+| 12 Des 2026 | — | Polish visual: gradient halus, radius 16, hover lift, focus ring, reduced-motion |

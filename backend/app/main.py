@@ -17,7 +17,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from .analysis.analog import find_analogs
@@ -387,14 +387,34 @@ def impact(
 def reports(
     code: str | None = Query(default=None, max_length=8),
     limit: int = Query(default=20, ge=1, le=200),
+    q: str | None = Query(default=None, max_length=100),
+    start: date | None = Query(default=None),
+    end: date | None = Query(default=None),
     session: Session = Depends(get_session),
 ) -> dict[str, object]:
     volcano_code = _resolve_code(session, code)
+    if start is not None and end is not None and start > end:
+        raise HTTPException(
+            status_code=400,
+            detail="Tanggal awal tidak boleh setelah tanggal akhir.",
+        )
+
+    stmt = select(VolcanoReport).where(VolcanoReport.code == volcano_code)
+    if start is not None:
+        stmt = stmt.where(VolcanoReport.report_date >= start)
+    if end is not None:
+        stmt = stmt.where(VolcanoReport.report_date <= end)
+    if q and q.strip():
+        like = f"%{q.strip()}%"
+        stmt = stmt.where(
+            or_(
+                VolcanoReport.noticenumber.ilike(like),
+                VolcanoReport.visual.ilike(like),
+                VolcanoReport.rekomendasi.ilike(like),
+            )
+        )
     rows = session.scalars(
-        select(VolcanoReport)
-        .where(VolcanoReport.code == volcano_code)
-        .order_by(VolcanoReport.report_ts.desc())
-        .limit(limit)
+        stmt.order_by(VolcanoReport.report_ts.desc()).limit(limit)
     ).all()
 
     return {
