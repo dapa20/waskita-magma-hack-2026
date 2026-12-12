@@ -37,7 +37,7 @@ export default function StackedBarChart({ rows, types, height = 240, playedIndex
     gridLines.push(
       <g key={i}>
         <line x1={pad.left} y1={y} x2={width - pad.right} y2={y} stroke="var(--line)" strokeWidth="1" />
-        <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="10.5" fill="var(--muted)">
+        <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="11.5" fill="var(--muted)">
           {Math.round((niceMax * i) / 4)}
         </text>
       </g>
@@ -91,7 +91,7 @@ export default function StackedBarChart({ rows, types, height = 240, playedIndex
             <g key={row.date} opacity={played ? 1 : 0.25}>
               {segments}
               {showLabel && (
-                <text x={cx} y={height - 14} textAnchor="middle" fontSize="10" fill="var(--muted)">
+                <text x={cx} y={height - 14} textAnchor="middle" fontSize="11" fill="var(--muted)">
                   {row.date.slice(8, 10)}/{row.date.slice(5, 7)}
                 </text>
               )}

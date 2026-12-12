@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useVolcano } from "../App.jsx";
 import { fmtDateTime, useApi } from "../api.js";
+import { ErrorState, Loading } from "../components/State.jsx";
 
 const STEPS = [
   { key: "waspada", label: "Waspada" },
@@ -13,7 +14,7 @@ export default function Sitrep() {
   const [step, setStep] = useState("siaga");
   const [approved, setApproved] = useState(false);
   const [edited, setEdited] = useState(null);
-  const { data, loading, error } = useApi(`/api/sitrep?code=${code}&impact_step=${step}`, [step]);
+  const { data, loading, error, reload } = useApi(`/api/sitrep?code=${code}&impact_step=${step}`, [step]);
 
   const text = edited ?? data?.text ?? "";
 
@@ -68,8 +69,8 @@ export default function Sitrep() {
             resmi tetap mengikuti MAGMA/PVMBG.
           </div>
 
-          {loading && <div className="skeleton">Menyusun draf…</div>}
-          {error && <p className="error">{error}</p>}
+          {loading && <Loading text="Menyusun draf…" />}
+          {error && <ErrorState message={error} onRetry={reload} />}
 
           {data && (
             <textarea

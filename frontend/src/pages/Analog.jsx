@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useVolcano } from "../App.jsx";
 import { LEVEL_TEXT, fmtDate, useApi } from "../api.js";
 import LineChart from "../components/LineChart.jsx";
+import { Empty, ErrorState, Loading } from "../components/State.jsx";
 
 const WINDOWS = [7, 14, 21, 30];
 const HORIZONS = [7, 14, 30];
@@ -112,7 +113,7 @@ export default function Analog() {
 
         <section className="card">
           <h2>Grafik tumpang tindih</h2>
-          {overlay.loading && <div className="skeleton">Menyiapkan grafik…</div>}
+          {overlay.loading && <Loading text="Menyiapkan grafik…" />}
           {overlay.data && chartSeries.length > 0 && (
             <>
               <LineChart series={chartSeries} />
@@ -125,13 +126,13 @@ export default function Analog() {
         </section>
       </div>
 
-      {result.loading && <div className="loading-bar" style={{ marginTop: 16 }} />}
-      {result.error && <p className="error" style={{ marginTop: 16 }}>{result.error}</p>}
+      {result.loading && <Loading text="Mencari analog…" />}
+      {result.error && <ErrorState message={result.error} onRetry={result.reload} />}
 
       <section className="card" style={{ marginTop: 16 }}>
         <h2>Kejadian historis termirip</h2>
         {matches.length === 0 && !result.loading && (
-          <div className="skeleton">{data?.note || "Belum ada analog yang layak."}</div>
+          <Empty text={data?.note || "Belum ada analog yang layak."} />
         )}
         <div className="grid cols-3">
           {matches.map((match, index) => (

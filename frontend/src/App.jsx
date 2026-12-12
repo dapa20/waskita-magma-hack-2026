@@ -1,7 +1,9 @@
 ﻿import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { NavLink, Route, Routes } from "react-router-dom";
+import { NavLink, Route, Routes, Link } from "react-router-dom";
 import { useApi } from "./api.js";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
+import Logo from "./components/Logo.jsx";
+import Landing from "./pages/Landing.jsx";
 import Ringkasan from "./pages/Ringkasan.jsx";
 import Analog from "./pages/Analog.jsx";
 import Dampak from "./pages/Dampak.jsx";
@@ -20,7 +22,7 @@ export function useVolcano() {
 }
 
 const NAV = [
-  { to: "/", label: "Ringkasan", end: true },
+  { to: "/ringkasan", label: "Ringkasan" },
   { to: "/analog", label: "Analog Engine" },
   { to: "/dampak", label: "Impact Simulator" },
   { to: "/sitrep", label: "Auto-SitRep" },
@@ -57,10 +59,9 @@ export default function App() {
       <div className="app">
         <header className="topbar">
           <div className="topbar-inner">
-            <div className="brand">
-              WASKITA
-              <small>Pendukung keputusan gunung api</small>
-            </div>
+            <Link to="/" className="brand" aria-label="WASKITA, ke halaman utama">
+              <Logo />
+            </Link>
             <nav className="nav">
               {NAV.map((item) => (
                 <NavLink
@@ -111,7 +112,8 @@ export default function App() {
         <main className="page">
           <ErrorBoundary>
             <Routes>
-            <Route path="/" element={<Ringkasan />} />
+            <Route path="/" element={<Landing />} />
+            <Route path="/ringkasan" element={<Ringkasan />} />
             <Route path="/analog" element={<Analog />} />
             <Route path="/dampak" element={<Dampak />} />
             <Route path="/sitrep" element={<Sitrep />} />

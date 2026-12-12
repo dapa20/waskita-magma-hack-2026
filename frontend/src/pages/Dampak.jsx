@@ -2,11 +2,12 @@ import { useState } from "react";
 import { useVolcano } from "../App.jsx";
 import { fmtNumber, useApi } from "../api.js";
 import MapView from "../components/MapView.jsx";
+import { ErrorState, Loading } from "../components/State.jsx";
 
 export default function Dampak() {
   const { code } = useVolcano();
   const [stepIndex, setStepIndex] = useState(1);
-  const { data, loading, error } = useApi(`/api/impact?code=${code}`);
+  const { data, loading, error, reload } = useApi(`/api/impact?code=${code}`);
 
   const steps = data?.steps || [];
   const active = steps[stepIndex] || steps[0];
@@ -24,8 +25,8 @@ export default function Dampak() {
         </p>
       </div>
 
-      {loading && <div className="loading-bar" />}
-      {error && <p className="error">{error}</p>}
+      {loading && <Loading text="Menghitung dampak…" />}
+      {error && <ErrorState message={error} onRetry={reload} />}
 
       {data && (
         <>

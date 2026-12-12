@@ -74,7 +74,7 @@ export default function MapView({
             <text
               x={width / 2 + km * scale}
               y={height / 2 - 4}
-              fontSize="9.5"
+              fontSize="11"
               fill="var(--muted)"
               textAnchor="end"
             >
@@ -97,7 +97,7 @@ export default function MapView({
             <text
               x={width / 2}
               y={toY(radiusKm * 0.72)}
-              fontSize="10.5"
+              fontSize="12"
               fill="#E8571F"
               textAnchor="middle"
               fontWeight="600"
@@ -131,7 +131,7 @@ export default function MapView({
                 <text
                   x={toX(item.dx) + r + 3}
                   y={toY(item.dy) + 3.5}
-                  fontSize="9.5"
+                  fontSize="11"
                   fill="var(--ink)"
                 >
                   {item.name}
@@ -143,14 +143,14 @@ export default function MapView({
 
         <g>
           <circle cx={width / 2} cy={height / 2} r="7" fill="var(--ink)" stroke="var(--card)" strokeWidth="2" />
-          <text x={width / 2} y={height / 2 - 12} fontSize="10" textAnchor="middle" fill="var(--ink)" fontWeight="600">
+          <text x={width / 2} y={height / 2 - 12} fontSize="11" textAnchor="middle" fill="var(--ink)" fontWeight="600">
             PUNCAK
           </text>
         </g>
 
         <g transform={`translate(${width - 44}, 26)`}>
           <path d="M0,-14 L6,6 L0,2 L-6,6 Z" fill="var(--ink)" />
-          <text x="0" y="18" fontSize="9.5" textAnchor="middle" fill="var(--muted)">
+          <text x="0" y="18" fontSize="11" textAnchor="middle" fill="var(--muted)">
             U
           </text>
         </g>
@@ -159,7 +159,7 @@ export default function MapView({
           <line x1="0" y1="0" x2={5 * scale} y2="0" stroke="var(--ink)" strokeWidth="2" />
           <line x1="0" y1="-4" x2="0" y2="4" stroke="var(--ink)" strokeWidth="2" />
           <line x1={5 * scale} y1="-4" x2={5 * scale} y2="4" stroke="var(--ink)" strokeWidth="2" />
-          <text x={5 * scale + 6} y="3.5" fontSize="9.5" fill="var(--muted)">
+          <text x={5 * scale + 6} y="3.5" fontSize="11" fill="var(--muted)">
             5 km
           </text>
         </g>

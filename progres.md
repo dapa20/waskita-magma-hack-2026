@@ -48,18 +48,18 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 
 | ID | Bagian | Tugas | Prio | Status |
 |---|---|---|---|---|
-| U1 | UI/UX | Logo & identitas visual WASKITA | P0 | [ ] |
-| U2 | UI/UX | Landing page di `/`, dashboard pindah `/ringkasan` | P0 | [ ] |
+| U1 | UI/UX | Logo & identitas visual WASKITA | P0 | [x] |
+| U2 | UI/UX | Landing page di `/`, dashboard pindah `/ringkasan` | P0 | [x] |
 | U3 | UI/UX | Kurangi ruang kosong berlebih | P1 | [ ] |
-| U4 | UI/UX | Perbesar font grafik | P0 | [ ] |
+| U4 | UI/UX | Perbesar font grafik | P0 | [x] |
 | U5 | UI/UX | Tooltip/glosarium istilah teknis | P1 | [ ] |
-| U6 | UI/UX | Standarkan loading/error/empty state | P0 | [ ] |
-| U7 | UI/UX | Responsivitas mobile + nav | P0 | [ ] |
+| U6 | UI/UX | Standarkan loading/error/empty state | P0 | [x] |
+| U7 | UI/UX | Responsivitas mobile + nav | P0 | [x] |
 | D1 | Dashboard | Judul "Gempa 24 jam" dinamis saat belum lengkap | P0 | [x] |
-| D2 | Dashboard | Perbandingan periode kegempaan | P1 | [ ] |
-| D3 | Dashboard | Indikator kelengkapan data (%) | P1 | [ ] |
-| D4 | Dashboard | Grafik distribusi jenis gempa | P1 | [ ] |
-| D5 | Dashboard | Peta lokasi gunung api | P1 | [ ] |
+| D2 | Dashboard | Perbandingan periode kegempaan | P1 | [x] |
+| D3 | Dashboard | Indikator kelengkapan data (%) | P1 | [x] |
+| D4 | Dashboard | Grafik distribusi jenis gempa | P1 | [x] |
+| D5 | Dashboard | Peta lokasi gunung api | P1 | [x] |
 | D6 | Dashboard | Penanda data kedaluwarsa otomatis | P0 | [x] |
 | A1 | Analog | Dasar indikator keyakinan | P1 | [ ] |
 | A2 | Analog | Penjelasan rumus kemiripan DTW | P1 | [ ] |
@@ -109,7 +109,7 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 
 ## 1. Tampilan UI/UX
 
-### U1 — Logo & identitas visual `[ ]` P0
+### U1 — Logo & identitas visual `[x]` P0
 **Kondisi sekarang:** belum ada komponen logo. Topbar hanya teks "WASKITA" (`frontend/src/App.jsx`). Belum ada favicon khusus.
 **Langkah:**
 - Buat `frontend/src/components/Logo.jsx`: mark SVG (siluet gunung + asap, memakai `--navy`/`--fire`) + wordmark "WASKITA" + tagline.
@@ -119,7 +119,7 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 **File:** `components/Logo.jsx`, `App.jsx`, `index.html`, `theme.css`.
 **Verifikasi:** logo tampil terang/gelap, tidak pecah di ukuran kecil, build lolos.
 
-### U2 — Landing page di `/`, dashboard ke `/ringkasan` `[ ]` P0
+### U2 — Landing page di `/`, dashboard ke `/ringkasan` `[x]` P0
 **Kondisi sekarang:** `/` = Ringkasan. Tidak ada landing.
 **Langkah:**
 - Buat `frontend/src/pages/Landing.jsx`: tujuan aplikasi, 4 modul (Analog, Impact, Auto-SitRep, Time Machine), keunggulan, disclaimer "bukan alat prediksi", CTA "Buka Dashboard".
@@ -133,7 +133,7 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 **Langkah:** audit tiap halaman; sesuaikan `max-width`, `gap`, tinggi kartu. Hindari kartu kosong besar.
 **File:** `theme.css`, halaman terkait.
 
-### U4 — Perbesar font grafik `[ ]` P0
+### U4 — Perbesar font grafik `[x]` P0
 **Kondisi sekarang:** `StackedBarChart` font 10–10.5, `LineChart` 10, `MapView` 9.5.
 **Langkah:** naikkan label sumbu ke >=12, tooltip lebih besar, pastikan tetap muat di mobile.
 **File:** `components/StackedBarChart.jsx`, `LineChart.jsx`, `MapView.jsx`.
@@ -142,12 +142,12 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 **Langkah:** buat `frontend/src/glossary.js` (VAR, VONA, KRB, DTW, z-score, noticenumber, level I–IV, Puncak) + komponen `Term.jsx` (ikon kecil + tooltip). Pasang pada istilah di halaman.
 **File:** `glossary.js`, `components/Term.jsx`, halaman terkait.
 
-### U6 — Loading/error/empty state standar `[ ]` P0
+### U6 — Loading/error/empty state standar `[x]` P0
 **Kondisi sekarang:** pola loading/error berbeda-beda; sebagian memakai `.skeleton`, sebagian `.loading-bar`.
 **Langkah:** buat `components/State.jsx` (`<Loading/>`, `<ErrorState/>`, `<Empty/>`), pakai di semua halaman termasuk TimeMachine.
 **File:** `components/State.jsx`, semua `pages/*.jsx`.
 
-### U7 — Responsivitas mobile `[ ]` P0
+### U7 — Responsivitas mobile `[x]` P0
 **Kondisi sekarang:** belum diuji; NAV horizontal bisa berdesakan.
 **Langkah:** breakpoint di `theme.css`; nav jadi menu ringkas/hamburger di < 720px; tabel bisa scroll horizontal; uji tiap halaman.
 **File:** `theme.css`, `App.jsx`.
@@ -162,19 +162,19 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 **Langkah:** bila `complete=false`, tampilkan "Gempa s.d. HH:MM (belum 24 jam)" memakai `noticeTime`. Bila lengkap, "Gempa 24 jam".
 **File:** `pages/Ringkasan.jsx`.
 
-### D2 — Perbandingan periode `[ ]` P1
+### D2 — Perbandingan periode `[x]` P1
 **Langkah:** hitung total hari ini vs kemarin vs rata-rata 7 hari dari `/api/series`; tampilkan delta % dengan panah warna.
 **File:** `pages/Ringkasan.jsx`.
 
-### D3 — Indikator kelengkapan (%) `[ ]` P1
+### D3 — Indikator kelengkapan (%) `[x]` P1
 **Langkah:** turunkan persen kelengkapan dari jam `noticenumber` (HHMM / 2400 = 100%); tampilkan badge %. Bila perlu, tambah field di `/api/summary`.
 **File:** `pages/Ringkasan.jsx`, `backend/app/main.py` (opsional).
 
-### D4 — Distribusi jenis gempa `[ ]` P1
+### D4 — Distribusi jenis gempa `[x]` P1
 **Langkah:** grafik donut/bar horizontal dari `by_type` 24 jam terakhir.
 **File:** `components/` (komponen baru), `pages/Ringkasan.jsx`.
 
-### D5 — Peta lokasi gunung api `[ ]` P1
+### D5 — Peta lokasi gunung api `[x]` P1
 **Langkah:** tampilkan `MapView` mini di dashboard (summit + kecamatan).
 **File:** `pages/Ringkasan.jsx`, `components/MapView.jsx`.
 
@@ -424,3 +424,12 @@ Sebuah item boleh `[x]` hanya jika:
 | 12 Des 2026 | X4 | `docs/api-usage.md`: endpoint internal Time Machine |
 | 12 Des 2026 | X5 | `docs/components.md`: tanggal audit diperbarui |
 | 12 Des 2026 | X7 | `README.md`: modul Time Machine, rute, endpoint, metode |
+| 12 Des 2026 | U1 | `Logo.jsx` (siluet gunung + asap) di topbar, footer, landing; favicon SVG |
+| 12 Des 2026 | U2 | Landing di `/` (hero + kondisi nyata + 4 modul), dashboard pindah `/ringkasan` |
+| 12 Des 2026 | U4 | Font grafik dinaikkan (StackedBarChart, LineChart, MapView) |
+| 12 Des 2026 | U6 | `State.jsx` (Loading/ErrorState/Empty) dipakai semua halaman |
+| 12 Des 2026 | U7 | CSS mobile: nav scroll, tabel dalam kartu scroll, uji 390px tanpa overflow |
+| 12 Des 2026 | D2 | Perbandingan hari lengkap terakhir vs sebelumnya + rata-rata 7 hari |
+| 12 Des 2026 | D3 | Badge kelengkapan data (%) dari jam noticenumber |
+| 12 Des 2026 | D4 | Bar proporsi per jenis gempa di tabel distribusi |
+| 12 Des 2026 | D5 | Peta lokasi gunung api + jangkauan kecamatan di dashboard |

@@ -1,11 +1,12 @@
 import { Fragment, useState } from "react";
 import { useVolcano } from "../App.jsx";
 import { fmtDate, noticeTime, useApi } from "../api.js";
+import { ErrorState, Loading } from "../components/State.jsx";
 
 export default function Laporan() {
   const { code } = useVolcano();
   const [limit, setLimit] = useState(15);
-  const { data, loading, error } = useApi(`/api/reports?code=${code}&limit=${limit}`, [limit]);
+  const { data, loading, error, reload } = useApi(`/api/reports?code=${code}&limit=${limit}`, [limit]);
   const [open, setOpen] = useState(null);
 
   return (
@@ -36,8 +37,8 @@ export default function Laporan() {
           </div>
         </div>
 
-        {loading && <div className="skeleton">Memuat laporan…</div>}
-        {error && <p className="error">{error}</p>}
+        {loading && <Loading text="Memuat laporan…" />}
+        {error && <ErrorState message={error} onRetry={reload} />}
 
         {data && (
           <table>

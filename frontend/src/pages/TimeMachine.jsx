@@ -3,6 +3,7 @@ import { useVolcano } from "../App.jsx";
 import { LEVEL_TEXT, fmtDate, fmtNumber, useApi } from "../api.js";
 import LineChart from "../components/LineChart.jsx";
 import StackedBarChart from "../components/StackedBarChart.jsx";
+import { Empty, ErrorState, Loading } from "../components/State.jsx";
 
 const WINDOWS = [7, 14, 21];
 const THRESHOLDS = [60, 70, 80];
@@ -80,8 +81,8 @@ export default function TimeMachine() {
         </p>
       </div>
 
-      {eventsApi.loading && <div className="loading-bar" style={{ marginBottom: 12 }} />}
-      {eventsApi.error && <p className="error">{eventsApi.error}</p>}
+      {eventsApi.loading && <Loading text="Memuat kejadian…" />}
+      {eventsApi.error && <ErrorState message={eventsApi.error} onRetry={eventsApi.reload} />}
 
       <section className="card">
         <h2>Pilih kejadian</h2>
@@ -113,7 +114,7 @@ export default function TimeMachine() {
             </button>
           ))}
           {events.length === 0 && !eventsApi.loading && (
-            <div className="skeleton">Belum ada kejadian yang bisa diputar ulang.</div>
+            <Empty text="Belum ada kejadian yang bisa diputar ulang." />
           )}
         </div>
       </section>
@@ -239,8 +240,8 @@ export default function TimeMachine() {
         </section>
       </div>
 
-      {replayApi.loading && <div className="loading-bar" style={{ marginTop: 16 }} />}
-      {replayApi.error && <p className="error" style={{ marginTop: 16 }}>{replayApi.error}</p>}
+      {replayApi.loading && <Loading text="Menyiapkan pemutaran…" />}
+      {replayApi.error && <ErrorState message={replayApi.error} onRetry={replayApi.reload} />}
 
       {rows.length > 0 && (
         <section className="card" style={{ marginTop: 16 }}>
