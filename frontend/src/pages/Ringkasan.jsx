@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { useVolcano } from "../App.jsx";
 import {
   LEVEL_COLORS,
+  dataAge,
+  fmtAge,
   fmtDate,
   fmtNumber,
   noticeTime,
@@ -20,17 +22,26 @@ export default function Ringkasan() {
   const s = summary.data;
   const level = s?.volcano?.level;
   const topAnalog = analog.data?.matches?.[0];
+  const age = dataAge(s?.attribution?.data_updated_at);
 
   return (
     <>
       <div className="page-head">
         <h1>
-          {s?.volcano?.name || code} — kondisi terkini
+          {s?.volcano?.name || code} · kondisi terkini
         </h1>
         <p>
           Ringkasan tingkat aktivitas, kegempaan, dan rekomendasi resmi. Semua angka
           berasal dari laporan MAGMA; aplikasi ini tidak menafsirkan ulang status.
         </p>
+        {age && (
+          <div style={{ marginTop: 8 }}>
+            <span className={`pill ${age.level === "stale" ? "stale" : age.level === "aging" ? "aging" : ""}`}>
+              Data MAGMA {fmtAge(age.hours)}
+              {age.level === "stale" ? " · perlu pembaruan" : ""}
+            </span>
+          </div>
+        )}
       </div>
 
       {summary.loading && <div className="loading-bar" style={{ marginBottom: 12 }} />}
@@ -53,7 +64,11 @@ export default function Ringkasan() {
         </section>
 
         <section className="card">
-          <h2>Gempa 24 jam</h2>
+          <h2>
+            {s?.seismic_last_24h?.complete === false
+              ? `Gempa s.d. ${noticeTime(s?.seismic_last_24h?.noticenumber)}`
+              : "Gempa 24 jam"}
+          </h2>
           <div className="metric">
             {fmtNumber(s?.seismic_last_24h?.total)}{" "}
             <small>kejadian</small>
@@ -61,7 +76,7 @@ export default function Ringkasan() {
           <div className="small" style={{ marginTop: 4 }}>
             Laporan {noticeTime(s?.seismic_last_24h?.noticenumber)} ·{" "}
             {fmtDate(s?.seismic_last_24h?.report_date)}
-            {s?.seismic_last_24h?.complete === false && " · belum lengkap 24 jam"}
+            {s?.seismic_last_24h?.complete === false && " · belum 24 jam penuh"}
           </div>
         </section>
 

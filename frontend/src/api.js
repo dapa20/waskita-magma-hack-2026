@@ -89,3 +89,26 @@ export function noticeTime(noticenumber) {
   if (!noticenumber || noticenumber.length < 12) return "—";
   return `${noticenumber.slice(8, 10)}:${noticenumber.slice(10, 12)}`;
 }
+
+/**
+ * Umur data dari timestamp pembaruan. Dipakai penanda kedaluwarsa otomatis.
+ * level: "fresh" (< 6 jam), "aging" (6-24 jam), "stale" (> 24 jam).
+ */
+export function dataAge(iso) {
+  if (!iso) return null;
+  const then = new Date(iso);
+  if (Number.isNaN(then.getTime())) return null;
+  const hours = Math.max(0, (Date.now() - then.getTime()) / 3_600_000);
+  let level = "fresh";
+  if (hours > 24) level = "stale";
+  else if (hours > 6) level = "aging";
+  return { hours, level };
+}
+
+export function fmtAge(hours) {
+  if (hours === null || hours === undefined) return "—";
+  if (hours < 1) return "kurang dari 1 jam lalu";
+  if (hours < 24) return `${Math.round(hours)} jam lalu`;
+  const days = Math.floor(hours / 24);
+  return `${days} hari lalu`;
+}

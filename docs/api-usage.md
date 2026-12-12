@@ -31,6 +31,18 @@ Frontend tidak pernah memegang kredensial maupun token.
 - **Pagination**: `var/filter` dapat menghasilkan 500 pada halaman dalam. Backfill
   memakai jendela tanggal 45 hari dan membelah otomatis bila gagal.
 
+## Endpoint internal (Time Machine)
+
+Modul Time Machine **tidak memanggil endpoint MAGMA baru**. Ia memutar ulang data
+VAR yang sudah tersimpan di basis data:
+
+- `GET /api/timemachine/events?code=` mendaftar kejadian (klaster puncak gempa).
+- `GET /api/timemachine/replay?code=&start=&end=&window=&threshold=` memutar ulang
+  per hari, hanya memakai data sampai waktu simulasi.
+
+Karena membaca dari `volcano_report` dan `seismic_series` lokal, modul ini tidak
+menambah beban rate limit API MAGMA sama sekali.
+
 ## Penyimpanan kredensial
 
 - `MAGMA_APP_ID` dan `MAGMA_SECRET_KEY` hanya dibaca dari environment variable

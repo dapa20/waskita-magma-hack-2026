@@ -12,6 +12,7 @@ Dashboard pendukung keputusan gunung api berbasis **MAGMA Open API v2 (PVMBG)**.
 |---|---|---|
 | M1 | Scaffold, klien API (token cache + throttle + 429), parser teks gempa, seed 2,8 tahun, API `/summary` & `/series` | **Selesai** |
 | M2 | Analog Engine (DTW), Impact Simulator, Auto-SitRep, UI React 5 halaman | **Selesai** |
+| M2c | Time Machine: putar ulang kejadian masa lalu tanpa kebocoran masa depan | **Selesai** |
 | M3 | Hardening + audit dependensi | **Selesai** |
 | M3b | Video demo + deploy | Belum |
 
@@ -130,6 +131,7 @@ database, tidak memanggil MAGMA. Berguna saat kredensial berakhir (14 Des 07.00 
 | `/analog` | Analog Engine | Jendela 7–30 hari, DTW terhadap seluruh riwayat, 3 kejadian termirip, grafik tumpang tindih, garis waktu setelahnya |
 | `/dampak` | Impact Simulator | Slider skenario Waspada/Siaga/Awas, peta skematik zona KRB + radius resmi, tabel kecamatan & penduduk |
 | `/sitrep` | Auto-SitRep | Draf laporan deterministik, panel sumber angka bernomor, sunting, setujui, unduh |
+| `/timemachine` | Time Machine | Pilih kejadian masa lalu, putar/jeda, kecepatan, grafik kegempaan sudah/belum diputar, kemiripan berjalan + ambang |
 | `/laporan` | Arsip | 15/30/60 VAR terakhir, gempa terparsing per laporan, rekomendasi asli |
 
 ## Endpoint
@@ -145,6 +147,8 @@ database, tidak memanggil MAGMA. Berguna saat kredensial berakhir (14 Des 07.00 
 | `GET /api/impact?code=MER` | Dampak per skenario zona KRB + radius resmi |
 | `GET /api/reports?code=MER&limit=15` | Arsip VAR + gempa terparsing |
 | `GET /api/sitrep?code=MER&impact_step=siaga` | Draf laporan + panel sumber angka |
+| `GET /api/timemachine/events?code=MER` | Daftar kejadian masa lalu (klaster puncak gempa) |
+| `GET /api/timemachine/replay?code=MER&start=&end=&window=&threshold=` | Putar ulang per hari tanpa kebocoran masa depan |
 
 Setiap respons menyertakan `attribution`: sumber, waktu pembaruan, dan disclaimer.
 
@@ -164,13 +168,19 @@ kecamatan (perkiraan, ditandai `verified: false` sampai data BPS masuk).
 **Auto-SitRep.** Template Jinja2 deterministik, bukan model bahasa generatif. Setiap
 angka bernomor dan ditautkan ke sumbernya, sehingga tidak ada angka yang "dikarang".
 
+**Time Machine.** Memutar ulang kejadian masa lalu (klaster puncak gempa) seolah
+berlangsung langsung. Pada setiap langkah waktu, statistik normalisasi hanya dihitung
+dari hari sampai titik itu, dan kandidat historis hanya yang berakhir sebelum jendela
+query, sehingga tidak ada kebocoran informasi masa depan. Skor kemiripan memakai DTW
+yang sama dengan Analog Engine.
+
 ## Kepatuhan yang sudah diterapkan
 
 | Aturan panitia | Implementasi |
 |---|---|
 | Login maks 1x/jam | Token disimpan di tabel `api_token`; guard `LOGIN_COOLDOWN_MINUTES` |
 | Token dipakai ulang | Token diambil dari DB, login hanya bila kosong/kedaluwarsa |
-| Dilarang polling < 3 detik | Throttle global `REQUEST_INTERVAL_SECONDS` (default 1,1 dtk) |
+| Dilarang polling < 3 detik | Tidak ada polling otomatis. Ingest manual, refresh default 30 menit (`REFRESH_MINUTES`). Throttle 1,1 dtk hanya untuk mengambil halaman berurutan saat backfill (menjaga batas 60 req/menit), bukan polling ulang endpoint yang sama |
 | Batas 60 req/menit | Throttle + tangani `429` dengan `Retry-After`, tanpa loop |
 | Cache | Data disimpan di Postgres; API membaca DB, bukan MAGMA langsung |
 | Secret tidak di kode | Hanya dari `.env` (gitignored) + `.env.example` |

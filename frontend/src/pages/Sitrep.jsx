@@ -32,9 +32,9 @@ export default function Sitrep() {
       <div className="page-head">
         <h1>Auto-SitRep</h1>
         <p>
-          Draf laporan situasi disusun dari template deterministik — bukan model bahasa
-          generatif — sehingga setiap angka dijamin berasal dari data sumber. Draf wajib
-          ditinjau petugas sebelum disebarkan.
+          Draf laporan situasi disusun dari template deterministik (bukan model bahasa
+          generatif). Setiap angka tertelusur ke sumbernya dan wajib ditinjau petugas
+          sebelum disebarkan.
         </p>
       </div>
 
@@ -48,7 +48,7 @@ export default function Sitrep() {
             </span>
           </div>
 
-          <div className="seg" style={{ marginBottom: 10 }}>
+          <div className="seg" style={{ marginBottom: 8 }}>
             {STEPS.map((option) => (
               <button
                 key={option.key}
@@ -62,6 +62,10 @@ export default function Sitrep() {
                 Skenario {option.label}
               </button>
             ))}
+          </div>
+          <div className="small" style={{ marginBottom: 10 }}>
+            Skenario dampak ini adalah simulasi, bukan status resmi gunung api. Status
+            resmi tetap mengikuti MAGMA/PVMBG.
           </div>
 
           {loading && <div className="skeleton">Menyusun draf…</div>}

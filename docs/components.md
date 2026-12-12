@@ -5,7 +5,8 @@ Disusun sesuai Ketentuan Teknis dan Keamanan MAGMA API Hackathon 2026 bagian 10.
 berbasis open source. Tidak ada layanan proprietary yang dipakai untuk menjalankan
 aplikasi.
 
-Tanggal audit: 11 Desember 2026.
+Tanggal audit: 12 Desember 2026 (versi ditinjau ulang; tidak ada perubahan
+dependensi sejak audit 11 Desember 2026).
 
 ## Backend (Python)
 

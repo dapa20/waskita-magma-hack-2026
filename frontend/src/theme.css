@@ -158,6 +158,10 @@ a { color: inherit; }
 }
 .pill.warn { background: rgba(232, 87, 31, 0.12); color: var(--fire); }
 .pill.neutral { background: rgba(93, 107, 126, 0.12); color: var(--muted); }
+.pill.aging { background: rgba(245, 197, 24, 0.2); color: #7a5f00; }
+.pill.stale { background: rgba(229, 56, 59, 0.14); color: #b3261e; }
+[data-theme="dark"] .pill.aging { color: #f5c518; }
+[data-theme="dark"] .pill.stale { color: #ff7276; }
 
 .btn {
   border: 1px solid var(--line);
