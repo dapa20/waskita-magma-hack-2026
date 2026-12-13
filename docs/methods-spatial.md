@@ -1,55 +1,70 @@
-# Metode Analisis Spasial dan Estimasi Penduduk
+# Metode Analisis Spasial dan Paparan Penduduk
 
-## Ruang lingkup rilis ini
+Impact Simulator memakai **WebGIS Google Earth Engine** yang di-embed di halaman
+`/dampak`. Peta skematik lama (titik pusat kecamatan) sudah diganti peta paparan
+nyata berbasis poligon KRB.
 
-Impact Simulator pada rilis ini bersifat **skematik**, bukan WebGIS penuh. Tujuannya
-menunjukkan hubungan antara zona rawan bencana (KRB), jarak kecamatan ke puncak, dan
-perkiraan penduduk. Analisis spasial lanjutan (poligon KRB, batas desa, fasilitas,
-jalur evakuasi) dicatat sebagai backlog di `progres.md` bagian 4.
+## Sumber WebGIS
 
-## Zona KRB
+- App: `https://sonorous-crane-479714-s5.projects.earthengine.app/view/waskita`
+- Repo kode: `users/icanaj1111/WASKITA` (Google Earth Engine Code Editor)
+- Skrip aktif: "1 (copy)", sekitar 1.147 baris, 43 bagian.
 
-Zona rawan bencana berasal dari endpoint publik MAGMA `my-location`, bukan tafsiran
-ulang status gunung api. Untuk setiap pusat kecamatan, koordinatnya diuji
-(point-in-polygon) dan kelas KRB (1-3) diambil apa adanya. Skrip
-`backend/app/ingest/geo.py` melakukan pengayaan ini sekali dan menyimpannya di
-`data/kecamatan_merapi.json`.
+## Aset spasial (Earth Engine Assets)
 
-## Skenario dampak
+| Aset | Isi |
+|---|---|
+| `KRB_I_Merapi`, `KRB_II_Merapi`, `KRB_III_Merapi` | Poligon kawasan rawan bencana |
+| `Merapi_Desa`, `Merapi_Kecamatan`, `Merapi_Kabupaten` | Batas administrasi |
+| `Merapi_Bangunan`, `Merapi_POI`, `Merapi_Sungai`, `Merapi_Jalan` | Bangunan, titik penting, sungai, jalan |
 
-| Skenario | Ambang KRB | Arti |
+## Pengolahan di WebGIS
+
+1. **ROI** buffer 25 km dari puncak (110.446, -7.540).
+2. **Validasi & tumpang tindih KRB.** Luas tiap KRB dihitung, lalu irisan
+   KRB I/II/III diperiksa. Zona eksklusif dibentuk dengan prioritas III > II > I,
+   sehingga statistik tidak menghitung ganda.
+3. **Populasi terpapar.** `WorldPop/GP/100m/pop` (Indonesia, 2020) dijumlahkan di
+   dalam poligon KRB memakai `reduceRegion` (sum, proyeksi dan skala asli WorldPop,
+   `maxPixels 1e10`, `tileScale 4`).
+4. **Kawasan terbangun.** ESA WorldCover 2021 kelas 50 dikali luas piksel, dijumlah
+   di dalam KRB.
+5. **Lahan pertanian.** Lahan pertanian 2021 dijumlah di dalam KRB.
+6. **Infrastruktur & administrasi.** Paparan bangunan, jalan, sungai, POI, dan
+   wilayah administrasi dihitung per zona. Catatan di skrip: hitungan per zona
+   tidak aditif.
+7. **Simulasi radius.** Slider 1-25 km menampilkan radius geometris dan menghitung
+   estimasi penduduk di dalamnya. Ini acuan jarak, bukan zona bahaya resmi.
+8. **Ekspor.** KRB GeoJSON, statistik CSV, DEM GeoTIFF, Sentinel-2, populasi dalam
+   KRB, lewat menu Tasks Earth Engine.
+
+## Angka paparan di aplikasi
+
+Angka yang tampil di aplikasi adalah **snapshot bertanggal** dari WebGIS, disimpan
+di `data/gee_snapshot.json` dan disajikan lewat `GET /api/exposure`.
+
+| Metrik | Nilai snapshot | Sumber |
 |---|---|---|
-| Waspada | KRB >= 1 | Kecamatan yang pusatnya di KRB I ke atas |
-| Siaga | KRB >= 2 | Kecamatan yang pusatnya di KRB II ke atas |
-| Awas | KRB >= 3 | Kecamatan yang pusatnya di KRB III |
+| Luas KRB | 249,38 km² | Poligon KRB |
+| Penduduk dalam KRB | 212.549 jiwa | WorldPop 100m 2020 |
+| Kawasan terbangun | 1.644,44 ha | ESA WorldCover 2021 |
+| Lahan pertanian | 1.258,25 ha | Lahan pertanian 2021 |
 
-Skenario ini adalah simulasi, **bukan** status resmi gunung api. Status resmi tetap
-mengikuti MAGMA/PVMBG.
+Untuk memperbarui: jalankan ulang WebGIS, lalu ganti nilai dan `as_of` di
+`data/gee_snapshot.json`. Tidak perlu mengubah kode.
 
-## Estimasi penduduk
+## Batas kejujuran
 
-Penduduk dijumlahkan dari kecamatan yang dianggap terdampak. Batas kejujuran yang
-dijaga:
+- Angka adalah **estimasi paparan historis**, bukan prediksi korban.
+- Radius pada peta adalah acuan geometris, bukan zona bahaya resmi seragam.
+- WebGIS butuh internet. Saat offline, metrik snapshot tetap tampil dan peta
+  menampilkan tautan fallback.
+- Keputusan status dan evakuasi tetap pada ahli Badan Geologi.
 
-- Uji memakai **pusat kecamatan**, bukan irisan luas wilayah.
-- Jumlah penduduk kecamatan **tidak sama** dengan penduduk di dalam zona bahaya.
-- Angka penduduk masih perkiraan prototipe dan ditandai `verified: false` sampai
-  data BPS masuk.
+## Perbandingan dengan rilis sebelumnya
 
-Karena itu UI selalu menampilkan catatan bahwa angka bersifat perkiraan.
-
-## Radius rekomendasi
-
-Radius (mis. 7 km) diambil dari teks rekomendasi resmi terbaru. Radius ini **tidak**
-berarti zona bahaya seragam ke segala arah; ia hanya acuan jarak. Peta menampilkan
-radius sebagai cincin, bukan sebagai wilayah terdampak.
-
-## Rencana pengembangan (backlog)
-
-- WebGIS interaktif (MapLibre/Leaflet) dengan basemap.
-- Poligon KRB I/II/III, batas kecamatan dan desa.
-- Jaringan jalan dan sungai (OpenStreetMap).
-- Fasilitas kesehatan, sekolah, titik pengungsian bersumber valid.
-- Estimasi penduduk proporsional menurut irisan luas.
-- Ekspor hasil analisis spasial.
-- Sumber, tahun, dan metode kependudukan yang terperinci (BPS).
+Rilis awal memakai titik pusat 22 kecamatan dari `data/kecamatan_merapi.json`
+(perkiraan, `verified: false`). Angka itu tidak lagi dipakai sebagai acuan paparan;
+paparan kini dihitung dari irisan poligon KRB di WebGIS. Endpoint `/api/impact`
+tetap tersedia untuk kompatibilitas dan pengujian, tetapi UI tidak lagi
+menampilkannya.

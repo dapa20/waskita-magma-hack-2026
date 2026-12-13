@@ -17,7 +17,7 @@ const MODULES = [
   {
     to: "/dampak",
     name: "Impact Simulator",
-    text: "Perkiraan kecamatan dan penduduk pada tiap zona rawan bencana (KRB), disertai catatan bahwa angka penduduk masih perkiraan sampai verifikasi BPS.",
+    text: "Peta paparan interaktif dari WebGIS Earth Engine: poligon KRB, sebaran penduduk, permukiman, dan jaringan infrastruktur, dengan ringkasan paparan bertanggal.",
   },
   {
     to: "/sitrep",

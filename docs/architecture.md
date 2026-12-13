@@ -28,11 +28,31 @@ Dokumen ini menjelaskan komponen, alur data, dan lapisan keamanan aplikasi.
         │ PostgreSQL+PostGIS │      │ frontend/dist (React) │
         │ api_token,         │      │ disajikan backend     │
         │ raw_response,      │      │ sebagai berkas statis │
-        │ volcano_report,    │      └───────────────────────┘
-        │ seismic_series,    │
-        │ activity_level     │
-        └────────────────────┘
+        │ volcano_report,    │      └───────────┬───────────┘
+        │ seismic_series,    │                  │ iframe (frame-src)
+        │ activity_level     │                  ▼
+        └────────────────────┘      ┌───────────────────────────┐
+                                    │ WebGIS Earth Engine       │
+                                    │ KRB, WorldPop, WorldCover │
+                                    │ batas admin, OSM, DEM     │
+                                    └───────────────────────────┘
 ```
+
+## Komponen eksternal: WebGIS Earth Engine
+
+Impact Simulator memakai WebGIS Google Earth Engine yang di-embed sebagai iframe
+di `/dampak`. Peta dan analisis spasial (poligon KRB, populasi WorldPop,
+kawasan terbangun, pertanian, batas administrasi, jalan/sungai OSM, DEM,
+Sentinel-2) dijalankan di sisi Earth Engine.
+
+- App: `sonorous-crane-479714-s5.projects.earthengine.app/view/waskita`
+- Repo skrip: `users/icanaj1111/WASKITA`
+- Aplikasi menyimpan **snapshot** angka paparan di `data/gee_snapshot.json`
+  (disajikan `/api/exposure`), sehingga metrik tetap tampil saat peta tidak dapat
+  dimuat (mis. offline).
+- CSP membatasi `frame-src` hanya ke `https://*.earthengine.app`.
+- Kode dan data MAGMA tidak dikirim ke Earth Engine; integrasi hanya searah
+  (iframe menampilkan peta publik).
 
 ## Alur data
 
@@ -44,10 +64,12 @@ Dokumen ini menjelaskan komponen, alur data, dan lapisan keamanan aplikasi.
 3. **Analisis (saat request).** Endpoint internal membaca database, bukan MAGMA:
    - `series.py` membangun matriks harian (tanggal x jenis gempa),
    - `analog.py` menjalankan DTW,
-   - `impact.py` menghitung dampak per zona KRB,
+   - `impact.py` menghitung dampak per zona KRB (kompatibilitas),
    - `sitrep.py` menyusun draf laporan deterministik,
    - `timemachine.py` memutar ulang kejadian tanpa kebocoran masa depan.
-4. **Penyajian.** `main.py` menyajikan JSON API dan berkas UI hasil build.
+4. **Paparan spasial.** `/api/exposure` membaca snapshot `data/gee_snapshot.json`
+   hasil WebGIS Earth Engine; `/dampak` menampilkan iframe WebGIS + metrik snapshot.
+5. **Penyajian.** `main.py` menyajikan JSON API dan berkas UI hasil build.
 
 ## Lapisan keamanan
 

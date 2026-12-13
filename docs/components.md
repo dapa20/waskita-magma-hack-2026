@@ -78,13 +78,20 @@ Font Inter dimuat dari Google Fonts. Bila diperlukan sepenuhnya luring, berkas
 |---|---|---|
 | MAGMA Open API v2 (PVMBG) | Seluruh data kebencanaan | Sesuai Ketentuan Teknis; kredensial tim; atribusi wajib |
 | `my-location` (MAGMA, publik) | Zona KRB per titik koordinat | Endpoint publik, tanpa token |
-| Data kecamatan/penduduk | Simulasi dampak | Perkiraan prototipe, ditandai `verified: false` sampai verifikasi BPS |
-| OpenStreetMap (rencana) | Fasilitas/jalan | ODbL (belum dipakai pada rilis ini) |
+| Google Earth Engine WebGIS | Peta paparan KRB, populasi, permukaan | App publik, di-embed via iframe; non-komersial sesuai ketentuan GEE |
+| WorldPop 100m (2020) | Populasi dalam KRB | Data terbuka (CC BY 4.0), diakses lewat GEE |
+| ESA WorldCover 2021 | Kawasan terbangun, tutupan lahan | Data terbuka (CC BY 4.0), diakses lewat GEE |
+| OpenStreetMap | Jalan, sungai, POI, batas | ODbL, diakses lewat GEE |
+| Data kecamatan/penduduk | Kompatibilitas `/api/impact` | Perkiraan prototipe, `verified: false`; UI tidak lagi memakai sebagai acuan |
+
+Catatan Earth Engine: WebGIS dijalankan di platform Google Earth Engine. Aplikasi
+hanya menampilkan iframe dan menyimpan snapshot angka paparan di
+`data/gee_snapshot.json`. Tidak ada data MAGMA atau kredensial yang dikirim ke GEE.
 
 ## Yang sengaja tidak dipakai
 
 - Model bahasa proprietary (mis. API Claude/GPT) sebagai komponen runtime.
-- Penyedia peta proprietary (Google Maps, Mapbox) sebagai runtime.
+- Penyedia peta proprietary berbayar (Google Maps Platform, Mapbox) sebagai runtime.
 - Layanan notifikasi proprietary.
 - Layanan hosting yang menjadi bagian tak terpisahkan aplikasi (hosting hanya
   infrastruktur deploy, dapat diganti kapan saja).

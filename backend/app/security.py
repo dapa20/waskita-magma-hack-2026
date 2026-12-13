@@ -44,6 +44,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "font-src 'self' https://fonts.gstatic.com; "
             "script-src 'self' https://cdn.jsdelivr.net; "
             "connect-src 'self'; "
+            "frame-src https://*.earthengine.app; "
             "frame-ancestors 'none'; "
             "base-uri 'self'; "
             "form-action 'self'",

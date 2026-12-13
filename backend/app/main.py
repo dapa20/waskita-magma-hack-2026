@@ -8,6 +8,7 @@ Atribusi wajib ada di setiap keluaran data kebencanaan:
 
 from __future__ import annotations
 
+import json
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import date, datetime, timedelta, timezone
@@ -401,6 +402,32 @@ def impact(
         "radius_km": result.radius_km,
         "steps": result.steps,
         "meta": result.meta,
+        "attribution": _attribution(latest.report_ts if latest else None),
+    }
+
+
+@app.get("/api/exposure")
+def exposure(
+    code: str | None = Query(default=None, max_length=8),
+    session: Session = Depends(get_session),
+) -> dict[str, object]:
+    """Angka paparan (snapshot WebGIS GEE) untuk zona KRB.
+
+    Nilai berasal dari `data/gee_snapshot.json` yang dihasilkan WebGIS Earth
+    Engine, disertai tanggal dan URL sumber agar dapat ditelusuri.
+    """
+    volcano_code = _resolve_code(session, code)
+    snapshot_path = get_settings().data_dir / "gee_snapshot.json"
+    if not snapshot_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Snapshot paparan belum tersedia.",
+        )
+    payload = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    latest = _latest_report(session, volcano_code)
+    return {
+        "volcano_code": volcano_code,
+        "snapshot": payload,
         "attribution": _attribution(latest.report_ts if latest else None),
     }
 

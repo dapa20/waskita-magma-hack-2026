@@ -28,8 +28,8 @@ MAGMA sama sekali. Cocok untuk demo pasca-kompetisi dan lingkungan tanpa interne
 | Kredensial baru | Ajukan ke PVMBG sebagai stakeholder; isi `.env` |
 | Gunung api lain | `python -m app.ingest.seed --code SMR` lalu `load --code SMR` |
 | Sumber pengganti | Ganti `magma/client.py` dengan klien sumber resmi lain |
-| Data penduduk resmi | Ganti `data/kecamatan_merapi.json` dengan data BPS, set `verified: true` |
-| Analisis spasial penuh | Lihat backlog `progres.md` bagian 4 (WebGIS, poligon KRB, OSM) |
+| Paparan penduduk | Perbarui `data/gee_snapshot.json` dari WebGIS Earth Engine (WorldPop/WorldCover) |
+| Analisis spasial penuh | WebGIS Earth Engine sudah terpasang di `/dampak`; peta butuh internet, metrik snapshot tetap tampil saat offline |
 
 ## Tanpa kredensial sama sekali
 

@@ -32,7 +32,6 @@ Frontend tidak pernah memegang kredensial maupun token.
   memakai jendela tanggal 45 hari dan membelah otomatis bila gagal.
 
 ## Endpoint internal (Time Machine)
-
 Modul Time Machine **tidak memanggil endpoint MAGMA baru**. Ia memutar ulang data
 VAR yang sudah tersimpan di basis data:
 
@@ -42,6 +41,16 @@ VAR yang sudah tersimpan di basis data:
 
 Karena membaca dari `volcano_report` dan `seismic_series` lokal, modul ini tidak
 menambah beban rate limit API MAGMA sama sekali.
+
+
+## Endpoint internal (paparan spasial)
+
+- GET /api/exposure?code= menyajikan snapshot angka paparan dari
+  data/gee_snapshot.json (luas KRB, penduduk WorldPop, kawasan terbangun,
+  pertanian) beserta tanggal dan URL sumber.
+- Peta paparan di /dampak adalah iframe WebGIS Google Earth Engine. Aplikasi
+  tidak memanggil API GEE dari backend; hanya menampilkan peta dan snapshot.
+- CSP membatasi rame-src ke https://*.earthengine.app.
 
 ## Penyimpanan kredensial
 

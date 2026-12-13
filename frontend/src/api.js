@@ -54,9 +54,9 @@ export const LEVEL_TEXT = {
 };
 
 export const KRB_COLORS = {
-  1: "#1B9AAA",
-  2: "#F58A1F",
-  3: "#E5383B",
+  1: "#FACC15",
+  2: "#F97316",
+  3: "#DC2626",
 };
 
 export function fmtDate(iso, opts = { day: "numeric", month: "long", year: "numeric" }) {

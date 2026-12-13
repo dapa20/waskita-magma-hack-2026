@@ -89,8 +89,8 @@ export default function MapView({
               cx={width / 2}
               cy={height / 2}
               r={radiusKm * scale}
-              fill="rgba(232,87,31,0.09)"
-              stroke="#E8571F"
+              fill="rgba(223,52,30,0.09)"
+              stroke="#DF341E"
               strokeWidth="1.8"
               strokeDasharray="6 4"
             />
@@ -98,7 +98,7 @@ export default function MapView({
               x={width / 2}
               y={toY(radiusKm * 0.72)}
               fontSize="12"
-              fill="#E8571F"
+              fill="#DF341E"
               textAnchor="middle"
               fontWeight="600"
             >

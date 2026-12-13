@@ -1,0 +1,15 @@
+{
+  "as_of": "2026-12-13",
+  "source_url": "https://sonorous-crane-479714-s5.projects.earthengine.app/view/waskita",
+  "source_label": "WebGIS WASKITA (Google Earth Engine)",
+  "volcano_code": "MER",
+  "volcano_name": "Merapi",
+  "krb_area_km2": 249.38,
+  "population": 212549,
+  "population_source": "WorldPop 100m (2020), jumlah dalam poligon KRB",
+  "built_ha": 1644.44,
+  "built_source": "ESA WorldCover 2021 (kelas kawasan terbangun), dalam KRB",
+  "agri_ha": 1258.25,
+  "agri_source": "Lahan pertanian 2021, dalam KRB",
+  "note": "Angka paparan historis, bukan prediksi korban. Dihitung ulang di WebGIS GEE; nilai di sini adalah snapshot bertanggal."
+}

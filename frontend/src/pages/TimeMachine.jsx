@@ -56,11 +56,11 @@ export default function TimeMachine() {
   const chartSeries =
     simValues.length > 0
       ? [
-          { label: "kemiripan berjalan", values: simValues, color: "#E8571F", width: 2.6 },
+          { label: "kemiripan berjalan", values: simValues, color: "#DF341E", width: 2.6 },
           {
             label: `ambang ${threshold}%`,
             values: simValues.map(() => threshold),
-            color: "#5D6B7E",
+            color: "#5E6659",
             dashed: true,
             width: 1.2,
           },

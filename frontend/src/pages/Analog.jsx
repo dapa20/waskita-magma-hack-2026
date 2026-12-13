@@ -72,13 +72,13 @@ export default function Analog() {
   const matches = data?.matches || [];
   const active = matches[selected] || matches[0];
 
-  const palette = ["#E8571F", "#1B9AAA", "#7A5AF8"];
+  const palette = ["#669E7C", "#415831", "#A98585"];
   const chartSeries = [];
   if (overlay.data?.current?.length) {
     chartSeries.push({
       label: data?.current?.start ? `Kini (${fmtDate(data.current.start)})` : "Kini",
       values: overlay.data.current,
-      color: "#E8571F",
+      color: "#DF341E",
       width: 3,
     });
   }

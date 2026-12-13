@@ -129,7 +129,7 @@ database, tidak memanggil MAGMA. Berguna saat kredensial berakhir (14 Des 07.00 
 |---|---|---|
 | `/` | Ringkasan | Level aktivitas, gempa 24 jam, grafik kegempaan 14/30/90 hari, rekomendasi resmi, analog teratas |
 | `/analog` | Analog Engine | Jendela 7–30 hari, DTW terhadap seluruh riwayat, 3 kejadian termirip, grafik tumpang tindih, garis waktu setelahnya |
-| `/dampak` | Impact Simulator | Slider skenario Waspada/Siaga/Awas, peta skematik zona KRB + radius resmi, tabel kecamatan & penduduk |
+| `/dampak` | Impact Simulator | WebGIS Earth Engine di-embed: poligon KRB, WorldPop, kawasan terbangun, pertanian, jalan/sungai, batas admin; ringkasan paparan dari snapshot `/api/exposure` |
 | `/sitrep` | Auto-SitRep | Draf laporan deterministik, panel sumber angka bernomor, sunting, setujui, unduh |
 | `/timemachine` | Time Machine | Pilih kejadian masa lalu, putar/jeda, kecepatan, grafik kegempaan sudah/belum diputar, kemiripan berjalan + ambang |
 | `/laporan` | Arsip | 15/30/60 VAR terakhir, gempa terparsing per laporan, rekomendasi asli |
@@ -144,7 +144,8 @@ database, tidak memanggil MAGMA. Berguna saat kredensial berakhir (14 Des 07.00 
 | `GET /api/series?code=MER&days=14` | Seri harian per jenis gempa + penanda `complete` |
 | `GET /api/analog?code=MER&window=14&horizon=14` | Analog DTW + kronologi setelahnya + agregat per jenis gempa |
 | `GET /api/analog/overlay?code=MER&window=14` | Deret ternormalisasi untuk grafik tumpang tindih |
-| `GET /api/impact?code=MER` | Dampak per skenario zona KRB + radius resmi |
+| `GET /api/impact?code=MER` | Dampak per skenario zona KRB + radius resmi (kompatibilitas) |
+| `GET /api/exposure?code=MER` | Snapshot paparan WebGIS GEE: luas KRB, penduduk, terbangun, pertanian |
 | `GET /api/reports?code=MER&limit=15&q=&start=&end=&quake_type=` | Arsip VAR + gempa terparsing (cari, filter tanggal/jenis) |
 | `GET /api/sitrep?code=MER&impact_step=siaga` | Draf laporan + panel sumber angka |
 | `GET /api/timemachine/events?code=MER` | Daftar kejadian masa lalu (klaster puncak gempa) |
@@ -160,10 +161,12 @@ sama memakai DTW multivariat (`dtaidistance`). Skor = 100 × (1 − jarak/jarak_
 sehingga berskala relatif terhadap pencarian itu sendiri, bukan probabilitas.
 Kandidat tumpang tindih dibuang agar satu kejadian muncul sekali.
 
-**Impact Simulator.** Pusat tiap kecamatan diuji ke poligon KRB lewat endpoint publik
-`my-location`, sehingga zonasi berasal dari MAGMA, bukan tafsiran status. Kecamatan
-dianggap terdampak bila kelas KRB-nya ≥ ambang skenario. Penduduk dijumlahkan per
-kecamatan (perkiraan, ditandai `verified: false` sampai data BPS masuk).
+**Impact Simulator.** Halaman `/dampak` menampilkan WebGIS Google Earth Engine
+(poligon KRB I/II/III, populasi WorldPop, kawasan terbangun, pertanian, batas
+administrasi, jalan/sungai OSM, DEM, Sentinel-2). Angka paparan yang tampil adalah
+snapshot bertanggal dari WebGIS (`data/gee_snapshot.json`, disajikan `/api/exposure`),
+bukan prediksi korban. Endpoint `/api/impact` (estimasi titik pusat kecamatan) tetap
+tersedia untuk kompatibilitas dan pengujian.
 
 **Auto-SitRep.** Template Jinja2 deterministik, bukan model bahasa generatif. Setiap
 angka bernomor dan ditautkan ke sumbernya, sehingga tidak ada angka yang "dikarang".

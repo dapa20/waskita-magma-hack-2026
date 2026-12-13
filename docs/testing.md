@@ -11,7 +11,7 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Hasil: **47 test lulus**.
+Hasil: **50 test lulus**.
 
 | Berkas | Jumlah | Cakupan |
 |---|---|---|
@@ -21,6 +21,7 @@ Hasil: **47 test lulus**.
 | `tests/test_series.py` | 4 | Pemilihan laporan harian, tanpa hitung ganda 12:00/24:00 |
 | `tests/test_timemachine.py` | 5 | Deteksi kejadian, keselarasan langkah, tanpa kebocoran masa depan |
 | `tests/test_reports.py` | 7 | Filter tanggal & jenis gempa, pencarian, validasi rentang/panjang |
+| `tests/test_exposure.py` | 3 | Snapshot paparan, kode tak dikenal 404, CSP frame-src GEE |
 
 ## Build frontend
 
@@ -48,6 +49,9 @@ Hasil: sukses, menghasilkan `dist/` (HTML + CSS + JS) yang disajikan backend.
 | `GET /api/reports?...&q=200 karakter` | 422 | Lulus |
 | `GET /api/reports?...&quake_type=<jenis>` | 200 | Lulus |
 | `GET /api/analog?code=MER` (by_type) | 200 | Lulus |
+| `GET /api/exposure?code=MER` | 200 (snapshot paparan) | Lulus |
+| `GET /api/exposure?code=ZZZ` | 404 | Lulus |
+| CSP header `frame-src https://*.earthengine.app` | ada | Lulus |
 | `GET /api/timemachine/events?code=MER` | 200 (6 kejadian) | Lulus |
 | `GET /api/timemachine/replay?code=MER&start&end` | 200 (80 langkah) | Lulus |
 | `GET /api/does-not-exist` | 404 JSON | Lulus |
@@ -61,7 +65,7 @@ Dijalankan pada `http://127.0.0.1:8000` dengan mode terang dan gelap.
 | Landing `/` | Hero, 4 modul, CTA, logo | Lulus |
 | Ringkasan `/ringkasan` | Judul gempa dinamis, badge umur data, kelengkapan %, perbandingan periode, distribusi, peta | Lulus |
 | Analog `/analog` | Legenda + sumbu grafik, panel metode, timeline | Lulus |
-| Impact `/dampak` | Slider skenario, peta skematik, tabel | Lulus |
+| Impact `/dampak` | Iframe WebGIS GEE termuat (cross-origin), 4 metrik snapshot, tautan layar penuh, banner caveat | Lulus |
 | Auto-SitRep `/sitrep` | Label skenario, isi identitas, tombol setujui, PDF | Lulus |
 | Time Machine `/timemachine` | Pemilih kejadian, putar/jeda, slider | Lulus |
 | Laporan `/laporan` | Pencarian, filter tanggal, detail, ekspor CSV, tautan sumber | Lulus |

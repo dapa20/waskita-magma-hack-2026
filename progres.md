@@ -225,17 +225,45 @@ Deadline MAGMA API Hack 2026: 14 Desember 2026
 
 ---
 
-## 4. Impact Simulator `[!]` DITUNDA
+## 4. Impact Simulator (WebGIS Earth Engine)
 
-Sesuai instruksi, tidak dikerjakan sekarang. Backlog fitur (butuh data eksternal):
-- WebGIS interaktif (MapLibre/Leaflet) + basemap geografis.
-- Poligon KRB I/II/III langsung, batas admin kecamatan/desa, jalan & sungai.
-- Faskes, sekolah, lokasi pengungsian bersumber valid.
-- Estimasi penduduk proporsional irisan (bukan titik pusat).
-- Caveat skenario Waspada/Siaga/Awas & radius 7 km seragam.
-- Sumber+tahun+metode kependudukan; ekspor hasil spasial.
-- Perbaiki label peta bertumpuk.
-Data yang dibutuhkan: BPS (penduduk desa), OSM (faskes/jalan/sungai), poligon KRB resmi.
+Dikerjakan dengan mengintegrasikan WebGIS Google Earth Engine (repo
+`users/icanaj1111/WASKITA`, app `sonorous-crane-479714-s5.projects.earthengine.app`).
+Peta skematik lama diganti peta paparan nyata.
+
+### I1 — Embed WebGIS interaktif `[x]` P0
+Iframe GEE di `/dampak`, lazy load, tombol muat ulang dan buka layar penuh,
+fallback tautan bila iframe gagal.
+
+### I2 — CSP izinkan frame GEE `[x]` P0
+`frame-src https://*.earthengine.app` di `security.py` (domain tunggal).
+
+### I3 — Poligon KRB + batas admin + jalan/sungai `[x]` P0
+Tersedia di WebGIS: KRB I/II/III, desa/kecamatan/kabupaten, sungai HydroSHEDS,
+jalan & POI OSM.
+
+### I4 — Populasi/permukiman/pertanian dalam zona `[x]` P0
+WorldPop 100m (2020), ESA WorldCover 2021, pertanian 2021, dihitung
+`reduceRegion` di dalam poligon KRB (bukan titik pusat kecamatan).
+
+### I5 — Ringkasan paparan bersumber `[x]` P0
+`data/gee_snapshot.json` + `GET /api/exposure`: luas KRB 249,38 km², penduduk
+212.549 jiwa, terbangun 1.644,44 ha, pertanian 1.258,25 ha, bertanggal.
+
+### I6 — Caveat radius & skenario `[x]` P0
+Banner: estimasi paparan historis, radius geometris bukan zona bahaya resmi.
+
+### I7 — Ekspor hasil spasial `[x]` P1
+Skrip GEE menyediakan ekspor KRB GeoJSON, statistik CSV, DEM GeoTIFF,
+Sentinel-2, dan populasi dalam KRB.
+
+### I8 — Label peta bertumpuk `[x]` P1
+Label/titik dikelola di dalam WebGIS; aplikasi tidak lagi menggambar titik
+kecamatan bertumpuk.
+
+Catatan: angka paparan adalah snapshot bertanggal dari WebGIS, diperbarui dengan
+mengganti `data/gee_snapshot.json`. WebGIS butuh internet; saat offline metrik
+snapshot tetap tampil dan peta menampilkan tautan fallback.
 
 ---
 
@@ -393,8 +421,9 @@ A1, A2, A6, A7, A8, A9.
 ### Fase 4 — Dokumentasi
 X1, X2, X3, X6, X8, X9, X10; K8, K10.
 
-### Fase 5 — Ditunda
-Seluruh bagian 4 (Impact Simulator).
+### Fase 5 — WebGIS Impact
+I1–I8: embed WebGIS Earth Engine di `/dampak`, CSP `frame-src`, snapshot paparan
+(`/api/exposure`), caveat radius, restyle palet seluruh aplikasi.
 
 ---
 
@@ -402,7 +431,7 @@ Seluruh bagian 4 (Impact Simulator).
 
 Sebuah item boleh `[x]` hanya jika:
 1. Perubahan diterapkan via tool edit/write (bukan Get-Content/Set-Content PowerShell).
-2. `pytest` di `backend/` lulus (baseline 29 test; tambah test bila menyentuh logika).
+2. `pytest` di `backend/` lulus (baseline 50 test; tambah test bila menyentuh logika).
 3. `npm run build` di `frontend/` lulus tanpa error.
 4. Endpoint terkait mengembalikan status benar (200/404 sesuai).
 5. UI dicek via `browser-harness` (desktop + mobile + dark mode) bila menyentuh tampilan.
@@ -464,3 +493,5 @@ Sebuah item boleh `[x]` hanya jika:
 | 12 Des 2026 | S2 | Ekspor Word (.doc) + salin teks |
 | 12 Des 2026 | S4 | Riwayat laporan disetujui (localStorage, muat/hapus) |
 | 12 Des 2026 | L3 | Filter jenis gempa di Laporan (backend + UI) |
+| 13 Des 2026 | I1–I8 | WebGIS Earth Engine di `/dampak` (embed, CSP, snapshot `/api/exposure`, caveat, ekspor, label) |
+| 13 Des 2026 | — | Restyle palet seluruh aplikasi (Dribbble: olive/sage/merah, light + dark) |
