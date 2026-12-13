@@ -1,0 +1,10 @@
+.git
+.venv
+.venv-audit
+backend/.venv
+frontend/node_modules
+frontend/dist
+data/*.geojson
+data/seed/raw
+*.log
+.env
