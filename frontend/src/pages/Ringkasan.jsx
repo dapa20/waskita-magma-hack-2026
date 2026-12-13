@@ -11,6 +11,71 @@ import {
 import StackedBarChart from "../components/StackedBarChart.jsx";
 import MapView from "../components/MapView.jsx";
 import { ErrorState, Loading } from "../components/State.jsx";
+import {
+  IconAlert,
+  IconPulse,
+  IconShieldCheck,
+  IconSpark,
+} from "../components/Icons.jsx";
+
+function TickBar({ value = 0, tone = "info" }) {
+  const total = 28;
+  const filled = Math.round((Math.min(100, Math.max(0, value)) / 100) * total);
+  return (
+    <div className="tick-bar" aria-hidden="true">
+      <div className="tick-bar-track">
+        {Array.from({ length: total }).map((_, idx) => (
+          <span
+            key={idx}
+            className={`tick-bar-item${idx < filled ? ` on ${tone}` : ""}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RadialDial({ level, color }) {
+  const num = Number(level) || 1;
+  const pct = Math.min(100, Math.max(20, (num / 4) * 100));
+  const r = 26;
+  const c = 2 * Math.PI * r;
+  const offset = c - (pct / 100) * c;
+  const stroke = color || "var(--teal)";
+  return (
+    <div className="radial-dial" aria-hidden="true">
+      <span
+        className="radial-dial-pulse"
+        style={{ background: stroke, opacity: 0.2 }}
+      />
+      <svg className="radial-dial-ring" width="68" height="68" viewBox="0 0 68 68">
+        <circle
+          cx="34"
+          cy="34"
+          r={r}
+          fill="none"
+          stroke="#eef0f4"
+          strokeWidth="6"
+        />
+        <circle
+          cx="34"
+          cy="34"
+          r={r}
+          fill="none"
+          stroke={stroke}
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={offset}
+          style={{ transition: "stroke-dashoffset 0.5s ease" }}
+        />
+      </svg>
+      <span className="radial-dial-core" style={{ background: stroke }}>
+        {level || "-"}
+      </span>
+    </div>
+  );
+}
 
 function completenessPct(notice) {
   if (!notice || notice.length < 12) return null;
@@ -66,25 +131,56 @@ export default function Ringkasan() {
       )}
 
       <section className="card stat-card status-card span-3">
-        <span className="stat-label">Tingkat aktivitas</span>
-        <div className="level-line">
-          <span className="dot" style={{ background: LEVEL_COLORS[level] || "#ccc" }} />
-          <span className="stat-value" style={{ fontSize: 24 }}>
-            {s?.volcano?.level_label || "-"}
+        <div className="stat-head">
+          <span className="stat-label">Tingkat aktivitas</span>
+          <span className={`stat-badge ${level >= 3 ? "danger" : level === 2 ? "warn" : "ok"}`}>
+            Level {level || "-"}
           </span>
         </div>
-        <span className="stat-meta">
-          {s?.volcano?.since_date ? `Berlaku sejak ${fmtDate(s.volcano.since_date)}` : "-"}
-        </span>
+        <div className="stat-split">
+          <div>
+            <div className="level-line">
+              <span className="dot" style={{ background: LEVEL_COLORS[level] || "#ccc" }} />
+              <span className="stat-value" style={{ fontSize: 22 }}>
+                {s?.volcano?.level_label || "-"}
+              </span>
+            </div>
+            <span className="stat-meta" style={{ display: "block", marginTop: 6 }}>
+              {s?.volcano?.since_date ? `Berlaku sejak ${fmtDate(s.volcano.since_date)}` : "-"}
+            </span>
+          </div>
+          <RadialDial level={level} color={LEVEL_COLORS[level]} />
+        </div>
       </section>
 
       <section className="card stat-card span-3">
-        <span className="stat-label">
-          {s?.seismic_last_24h?.complete === false
-            ? `Gempa s.d. ${noticeTime(s?.seismic_last_24h?.noticenumber)}`
-            : "Gempa 24 jam"}
-        </span>
-        <span className="stat-value">{fmtNumber(s?.seismic_last_24h?.total)}</span>
+        <div className="stat-head">
+          <span className="stat-label">
+            {s?.seismic_last_24h?.complete === false
+              ? `Gempa s.d. ${noticeTime(s?.seismic_last_24h?.noticenumber)}`
+              : "Gempa 24 jam"}
+          </span>
+          <span className={`stat-icon-circle ${delta > 0 ? "warn" : "danger"}`}>
+            <IconPulse />
+          </span>
+        </div>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+          <span className="stat-value">{fmtNumber(s?.seismic_last_24h?.total)}</span>
+          {delta !== null && (
+            <span className={`stat-badge ${delta > 0 ? "warn" : delta < 0 ? "ok" : ""}`}>
+              {delta > 0 ? "▲ +" : delta < 0 ? "▼ " : ""}
+              {delta}%
+            </span>
+          )}
+        </div>
+        <TickBar
+          value={
+            avg7 && s?.seismic_last_24h?.total
+              ? Math.min(100, Math.round((s.seismic_last_24h.total / Math.max(1, avg7 * 1.5)) * 100))
+              : 65
+          }
+          tone={delta > 0 ? "warn" : "danger"}
+        />
         <span className="stat-meta">
           kejadian, laporan {noticeTime(s?.seismic_last_24h?.noticenumber)} ·{" "}
           {fmtDate(s?.seismic_last_24h?.report_date)}
@@ -93,8 +189,19 @@ export default function Ringkasan() {
       </section>
 
       <section className="card stat-card span-3">
-        <span className="stat-label">Kelengkapan data</span>
-        <span className="stat-value">{pct === null ? "-" : `${pct}%`}</span>
+        <div className="stat-head">
+          <span className="stat-label">Kelengkapan data</span>
+          <span className={`stat-icon-circle ${pct !== null && pct < 100 ? "warn" : "ok"}`}>
+            {pct !== null && pct < 100 ? <IconAlert /> : <IconShieldCheck />}
+          </span>
+        </div>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+          <span className="stat-value">{pct === null ? "-" : `${pct}%`}</span>
+          <span className={`stat-badge ${pct !== null && pct < 100 ? "warn" : "ok"}`}>
+            {pct === null ? "-" : pct < 100 ? "Parsial" : "Penuh"}
+          </span>
+        </div>
+        <TickBar value={pct ?? 0} tone={pct !== null && pct < 100 ? "warn" : "ok"} />
         <span className="stat-meta">
           {pct === null
             ? "noticenumber belum tersedia"
@@ -120,10 +227,19 @@ export default function Ringkasan() {
       </section>
 
       <section className="card stat-card span-3">
-        <span className="stat-label">Analog teratas</span>
-        <span className="stat-value">
-          {topAnalog ? `${topAnalog.similarity}%` : "-"}
-        </span>
+        <div className="stat-head">
+          <span className="stat-label">Analog teratas</span>
+          <span className="stat-icon-circle info">
+            <IconSpark />
+          </span>
+        </div>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+          <span className="stat-value">
+            {topAnalog ? `${topAnalog.similarity}%` : "-"}
+          </span>
+          <span className="stat-badge">DTW</span>
+        </div>
+        <TickBar value={topAnalog ? topAnalog.similarity : 0} tone="info" />
         <span className="stat-meta">
           {topAnalog
             ? `${fmtDate(topAnalog.start_date)} sampai ${fmtDate(topAnalog.end_date)}`

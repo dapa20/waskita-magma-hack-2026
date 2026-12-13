@@ -1,9 +1,10 @@
-﻿import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { NavLink, Route, Routes, Link, useLocation } from "react-router-dom";
 import { dataAge, fmtAge, useApi } from "./api.js";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import Logo from "./components/Logo.jsx";
 import {
+  IconHome,
   IconOverview,
   IconAnalog,
   IconMap,
@@ -31,6 +32,7 @@ export function useVolcano() {
 }
 
 const NAV = [
+  { to: "/", label: "Dashboard", icon: IconHome, end: true },
   { to: "/ringkasan", label: "Ringkasan", icon: IconOverview },
   { to: "/analog", label: "Analog Engine", icon: IconAnalog },
   { to: "/dampak", label: "Impact Simulator", icon: IconMap },
@@ -90,7 +92,7 @@ export default function App() {
       <div className="app">
         <aside className="rail">
           <Link to="/" className="rail-logo" aria-label="WASKITA, ke halaman utama">
-            <Logo size={34} withText={false} />
+            <Logo size={36} withText={true} tagline="MAGMA · PVMBG" />
           </Link>
           <nav className="rail-nav" aria-label="Navigasi utama">
             {NAV.map((item) => {
@@ -99,6 +101,7 @@ export default function App() {
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  end={Boolean(item.end)}
                   className={({ isActive }) =>
                     `${item.to === "/timemachine" || item.to === "/laporan" ? "nav-secondary" : ""}${isActive ? " active" : ""}`.trim()
                   }
