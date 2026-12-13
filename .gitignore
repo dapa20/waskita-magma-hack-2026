@@ -43,3 +43,6 @@ srv.err
 # Venv khusus alat audit
 .venv-audit/
 docs/security/*.stderr.txt
+
+# GeoJSON mentah berukuran besar (pakai versi teroptimasi di frontend/public/geo/)
+data/*.geojson

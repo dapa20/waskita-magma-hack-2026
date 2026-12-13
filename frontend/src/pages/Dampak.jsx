@@ -27,7 +27,7 @@ export default function Dampak() {
   const { data, loading, error, reload } = useApi(`/api/exposure?code=${code}`);
   const impact = useApi(`/api/impact?code=${code}`);
   const [frameKey, setFrameKey] = useState(0);
-  const [mapMode, setMapMode] = useState("gee");
+  const [mapMode, setMapMode] = useState("interactive");
   const [expanded, setExpanded] = useState(false);
   const mapRef = useRef(null);
 
@@ -68,19 +68,19 @@ export default function Dampak() {
             <div className="seg" role="tablist" aria-label="Mode tampilan peta">
               <button
                 type="button"
+                className={mapMode === "interactive" ? "on" : ""}
+                aria-pressed={mapMode === "interactive"}
+                onClick={() => setMapMode("interactive")}
+              >
+                Peta Interaktif
+              </button>
+              <button
+                type="button"
                 className={mapMode === "gee" ? "on" : ""}
                 aria-pressed={mapMode === "gee"}
                 onClick={() => setMapMode("gee")}
               >
                 WebGIS GEE
-              </button>
-              <button
-                type="button"
-                className={mapMode === "schematic" ? "on" : ""}
-                aria-pressed={mapMode === "schematic"}
-                onClick={() => setMapMode("schematic")}
-              >
-                Peta Skematik
               </button>
             </div>
             {mapMode === "gee" && (
