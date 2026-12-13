@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { quakeColor } from "../api.js";
 
 /**
  * Grafik batang bertumpuk per jenis gempa. SVG murni (tanpa dependensi chart).
@@ -13,16 +14,11 @@ export default function StackedBarChart({ rows, types, height = 240, playedIndex
     return <div className="skeleton">Belum ada data untuk ditampilkan.</div>;
   }
 
-  const palette = [
-    "#415831", "#DF341E", "#669E7C", "#A98585", "#8A6D3B",
-    "#4A7C9E", "#7A5AF8", "#B2B0B4", "#C2477A", "#5E6659",
-    "#2E7D6B", "#9A6B1A", "#6B4C9A",
-  ];
   const ordered = [...types].sort((a, b) => {
     const sum = (key) => rows.reduce((acc, row) => acc + (row.by_type[key] || 0), 0);
     return sum(b) - sum(a);
   });
-  const colorOf = (name) => palette[ordered.indexOf(name) % palette.length];
+  const colorOf = quakeColor;
 
   const maxTotal = Math.max(...rows.map((row) => row.total), 1);
   const niceMax = Math.max(10, Math.ceil(maxTotal / 10) * 10);
@@ -47,7 +43,7 @@ export default function StackedBarChart({ rows, types, height = 240, playedIndex
   const labelEvery = Math.ceil(rows.length / 14);
 
   return (
-    <div style={{ position: "relative", overflowX: "auto" }}>
+    <div className="chart-wrap">
       <svg
         viewBox={`0 0 ${width} ${height}`}
         width="100%"
@@ -73,6 +69,9 @@ export default function StackedBarChart({ rows, types, height = 240, playedIndex
                 width={barW}
                 height={h}
                 fill={colorOf(name)}
+                tabIndex={0}
+                role="img"
+                aria-label={`${row.date}, ${name}, ${value} kejadian`}
                 onMouseEnter={(event) =>
                   setTip({
                     x: event.clientX,
@@ -80,7 +79,16 @@ export default function StackedBarChart({ rows, types, height = 240, playedIndex
                     text: `${row.date} · ${name}: ${value}`,
                   })
                 }
+                onFocus={(event) => {
+                  const box = event.currentTarget.getBoundingClientRect();
+                  setTip({ x: box.left + box.width / 2, y: box.top, text: `${row.date} · ${name}: ${value}` });
+                }}
+                onClick={(event) => {
+                  const box = event.currentTarget.getBoundingClientRect();
+                  setTip({ x: box.left + box.width / 2, y: box.top, text: `${row.date} · ${name}: ${value}` });
+                }}
                 onMouseLeave={() => setTip(null)}
+                onBlur={() => setTip(null)}
               />
             );
             acc += value;
@@ -96,7 +104,7 @@ export default function StackedBarChart({ rows, types, height = 240, playedIndex
                 </text>
               )}
               {!row.complete && (
-                <circle cx={cx} cy={pad.top + 5} r="3" fill="#DF341E">
+                <circle cx={cx} cy={pad.top + 5} r="3" fill="var(--fire)">
                   <title>Laporan hari ini belum lengkap 24 jam</title>
                 </circle>
               )}
@@ -105,11 +113,11 @@ export default function StackedBarChart({ rows, types, height = 240, playedIndex
         })}
       </svg>
       {tip && (
-        <div className="chart-tip" style={{ left: tip.x, top: tip.y }}>
+        <div className="chart-tip" role="status" aria-live="polite" style={{ left: tip.x, top: tip.y }}>
           {tip.text}
         </div>
       )}
-      <div className="small" style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 6 }}>
+      <div className="chart-legend small" aria-label="Legenda jenis gempa">
         {ordered.slice(0, 8).map((name) => (
           <span key={name} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
             <span style={{ width: 9, height: 9, borderRadius: 2, background: colorOf(name) }} />
@@ -117,6 +125,11 @@ export default function StackedBarChart({ rows, types, height = 240, playedIndex
           </span>
         ))}
       </div>
+      <p className="sr-only">
+        Total {rows.reduce((sum, row) => sum + row.total, 0)} kejadian dalam {rows.length} hari.
+        Hari tertinggi {rows.reduce((best, row) => row.total > best.total ? row : best, rows[0]).date}{" "}
+        dengan {Math.max(...rows.map((row) => row.total))} kejadian.
+      </p>
     </div>
   );
 }

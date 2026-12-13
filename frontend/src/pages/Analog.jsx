@@ -72,13 +72,13 @@ export default function Analog() {
   const matches = data?.matches || [];
   const active = matches[selected] || matches[0];
 
-  const palette = ["#669E7C", "#415831", "#A98585"];
+  const palette = ["#0E5C67", "#217A66", "#58708F"];
   const chartSeries = [];
   if (overlay.data?.current?.length) {
     chartSeries.push({
       label: data?.current?.start ? `Kini (${fmtDate(data.current.start)})` : "Kini",
       values: overlay.data.current,
-      color: "#DF341E",
+      color: "#E8571F",
       width: 3,
     });
   }
@@ -94,8 +94,8 @@ export default function Analog() {
 
   return (
     <>
-      <div className="page-head">
-        <h1>Analog Engine</h1>
+      <div className="page-intro span-12">
+        <h2>Cari pola historis yang paling dekat</h2>
         <p>
           Membandingkan pola {windowSize} hari terakhir dengan seluruh riwayat gunung
           api yang sama memakai <Term term="DTW" />. Skor menunjukkan kesamaan pola
@@ -103,10 +103,10 @@ export default function Analog() {
         </p>
       </div>
 
-      <div className="grid split">
+      <div className="workspace-grid analog-workspace span-12">
         <section className="card">
           <h2>Pengaturan</h2>
-          <div style={{ display: "grid", gap: 14 }}>
+              <div className="control-stack">
             <div>
               <div className="small" style={{ marginBottom: 6 }}>
                 Jendela waktu yang dibandingkan
@@ -116,6 +116,7 @@ export default function Analog() {
                   <button
                     key={option}
                     className={windowSize === option ? "on" : ""}
+                    aria-pressed={windowSize === option}
                     onClick={() => {
                       setWindowSize(option);
                       setSelected(0);
@@ -135,6 +136,7 @@ export default function Analog() {
                   <button
                     key={option}
                     className={horizon === option ? "on" : ""}
+                    aria-pressed={horizon === option}
                     onClick={() => {
                       setHorizon(option);
                       setSelected(0);
@@ -185,7 +187,7 @@ export default function Analog() {
       {result.loading && <Loading text="Mencari analog…" />}
       {result.error && <ErrorState message={result.error} onRetry={result.reload} />}
 
-      <section className="card" style={{ marginTop: 16 }}>
+      <section className="card span-12">
         <h2>Cara membaca skor dan batasannya</h2>
         <div className="method-grid">
           <div>
@@ -227,7 +229,7 @@ export default function Analog() {
         </div>
       </section>
 
-      <section className="card" style={{ marginTop: 16 }}>
+      <section className="card span-12">
         <h2>Kejadian historis termirip</h2>
         {matches.length === 0 && !result.loading && (
           <Empty text={data?.note || "Belum ada analog yang layak."} />
@@ -237,6 +239,7 @@ export default function Analog() {
             <button
               key={match.end_date}
               className="card"
+              aria-pressed={index === selected}
               onClick={() => setSelected(index)}
               style={{
                 textAlign: "left",
@@ -272,7 +275,7 @@ export default function Analog() {
       </section>
 
       {active && (
-        <section className="card" style={{ marginTop: 16 }}>
+        <section className="card span-12">
           <h2>Garis waktu setelah kejadian terpilih</h2>
 
           <div className="timeline" aria-label="Garis waktu kejadian">

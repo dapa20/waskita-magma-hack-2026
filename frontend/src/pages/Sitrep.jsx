@@ -28,7 +28,7 @@ export default function Sitrep() {
   const [officer, setOfficer] = useState("");
   const [agency, setAgency] = useState("");
   const [edited, setEdited] = useState(null);
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
   const [history, setHistory] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
@@ -117,10 +117,10 @@ export default function Sitrep() {
   const copyText = async () => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
+      setCopyStatus("Teks berhasil disalin.");
+      setTimeout(() => setCopyStatus(""), 3000);
     } catch {
-      setCopied(false);
+      setCopyStatus("Teks tidak dapat disalin. Periksa izin clipboard peramban.");
     }
   };
 
@@ -176,8 +176,8 @@ export default function Sitrep() {
 
   return (
     <>
-      <div className="page-head">
-        <h1>Auto-SitRep</h1>
+      <div className="page-intro span-12">
+        <h2>Susun laporan yang dapat ditelusuri</h2>
         <p>
           Draf laporan situasi disusun dari template deterministik (bukan model bahasa
           generatif). Setiap angka tertelusur ke sumbernya dan wajib ditinjau petugas
@@ -185,8 +185,8 @@ export default function Sitrep() {
         </p>
       </div>
 
-      <div className="grid split">
-        <section className="card">
+      <div className="workspace-grid sitrep-workspace span-12">
+        <section className="card editor-card">
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
             <h2 style={{ margin: 0 }}>Draf laporan</h2>
             <span style={{ flex: 1 }} />
@@ -200,6 +200,7 @@ export default function Sitrep() {
               <button
                 key={option.key}
                 className={step === option.key ? "on" : ""}
+                aria-pressed={step === option.key}
                 onClick={() => {
                   setStep(option.key);
                   setEdited(null);
@@ -266,6 +267,7 @@ export default function Sitrep() {
                     />
                   </div>
                 </div>
+                <div className="form-help">Nama petugas dan instansi wajib diisi sebelum draf disetujui.</div>
                 {approved && (
                   <div className="small" style={{ marginTop: 8 }}>
                     Disetujui {officer} ({agency}) pada {fmtDateTime(approvedAt)}.
@@ -289,7 +291,7 @@ export default function Sitrep() {
                   Unduh Word
                 </button>
                 <button className="btn ghost" onClick={copyText} type="button">
-                  {copied ? "Tersalin" : "Salin teks"}
+                  {copyStatus.startsWith("Teks berhasil") ? "Tersalin" : "Salin teks"}
                 </button>
                 <button className="btn ghost" onClick={download} type="button">
                   Unduh .txt
@@ -306,6 +308,7 @@ export default function Sitrep() {
                   Kembalikan versi sistem
                 </button>
               </div>
+              <div className="action-status" role="status" aria-live="polite">{copyStatus}</div>
             </>
           )}
         </section>

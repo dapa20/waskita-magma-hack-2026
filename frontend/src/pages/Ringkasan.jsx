@@ -65,7 +65,7 @@ export default function Ringkasan() {
         </div>
       )}
 
-      <section className="card stat-card span-3">
+      <section className="card stat-card status-card span-3">
         <span className="stat-label">Tingkat aktivitas</span>
         <div className="level-line">
           <span className="dot" style={{ background: LEVEL_COLORS[level] || "#ccc" }} />
@@ -136,7 +136,7 @@ export default function Ringkasan() {
         </Link>
       </section>
 
-      <section className="card span-8">
+      <section className="card analytics-primary span-8">
         <div className="panel-head">
           <h2>Kegempaan harian</h2>
           <div className="seg">
@@ -144,6 +144,7 @@ export default function Ringkasan() {
               <button
                 key={option}
                 className={days === option ? "on" : ""}
+                aria-pressed={days === option}
                 onClick={() => setDays(option)}
               >
                 {option} hari
@@ -229,7 +230,7 @@ export default function Ringkasan() {
         </table>
       </section>
 
-      <section className="card span-7">
+      <section className="card official-context span-7">
         <div className="panel-head">
           <h2>Rekomendasi resmi terbaru</h2>
           <span className="small">

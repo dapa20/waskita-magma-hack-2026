@@ -10,6 +10,7 @@ import {
   IconReport,
   IconClock,
   IconArchive,
+  IconMore,
 } from "./components/Icons.jsx";
 import Landing from "./pages/Landing.jsx";
 import Ringkasan from "./pages/Ringkasan.jsx";
@@ -54,6 +55,7 @@ export default function App() {
   const [code, setCode] = useState(
     () => localStorage.getItem("waskita-volcano") || "MER"
   );
+  const [moreOpen, setMoreOpen] = useState(false);
   const { data: volcanoData } = useApi("/api/volcanoes");
   const { data: summaryData } = useApi(`/api/summary?code=${code}`);
   const location = useLocation();
@@ -61,6 +63,8 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem("waskita-volcano", code);
   }, [code]);
+
+  useEffect(() => setMoreOpen(false), [location.pathname]);
 
   const volcanoes = volcanoData?.items || [];
   const contextValue = useMemo(
@@ -82,6 +86,7 @@ export default function App() {
 
   return (
     <VolcanoContext.Provider value={contextValue}>
+      <a className="skip-link" href="#main-content">Lewati ke konten utama</a>
       <div className="app">
         <aside className="rail">
           <Link to="/" className="rail-logo" aria-label="WASKITA, ke halaman utama">
@@ -94,14 +99,38 @@ export default function App() {
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  className={({ isActive }) => (isActive ? "active" : "")}
+                  className={({ isActive }) =>
+                    `${item.to === "/timemachine" || item.to === "/laporan" ? "nav-secondary" : ""}${isActive ? " active" : ""}`.trim()
+                  }
                   aria-label={item.label}
                   title={item.label}
                 >
                   <Icon />
+                  <span>{item.label}</span>
                 </NavLink>
               );
             })}
+            <button
+              className={`nav-more ${moreOpen ? "active" : ""}`}
+              type="button"
+              aria-expanded={moreOpen}
+              aria-controls="mobile-more-menu"
+              onClick={() => setMoreOpen((value) => !value)}
+            >
+              <IconMore />
+              <span>Lainnya</span>
+            </button>
+            <div className="mobile-more" id="mobile-more-menu" hidden={!moreOpen}>
+              {NAV.slice(4).map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink key={`more-${item.to}`} to={item.to}>
+                    <Icon />
+                    <span>{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </div>
           </nav>
           <span className="rail-spacer" aria-hidden="true" />
           <span className="rail-foot">MAGMA · PVMBG</span>
@@ -135,7 +164,7 @@ export default function App() {
             </div>
           </header>
 
-          <main className="content">
+          <main className="content" id="main-content" tabIndex={-1}>
             <ErrorBoundary>
               <Routes>
                 <Route path="/" element={<Landing />} />

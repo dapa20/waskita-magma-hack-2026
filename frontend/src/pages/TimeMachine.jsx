@@ -56,7 +56,7 @@ export default function TimeMachine() {
   const chartSeries =
     simValues.length > 0
       ? [
-          { label: "kemiripan berjalan", values: simValues, color: "#DF341E", width: 2.6 },
+          { label: "kemiripan berjalan", values: simValues, color: "#E8571F", width: 2.6 },
           {
             label: `ambang ${threshold}%`,
             values: simValues.map(() => threshold),
@@ -72,8 +72,8 @@ export default function TimeMachine() {
 
   return (
     <>
-      <div className="page-head">
-        <h1>Time Machine</h1>
+      <div className="page-intro span-12">
+        <h2>Uji keputusan dengan data yang tersedia saat itu</h2>
         <p>
           Memutar ulang kejadian masa lalu seolah berlangsung langsung. Di setiap
           langkah, Analog Engine hanya memakai data sampai waktu simulasi - tidak ada
@@ -84,13 +84,14 @@ export default function TimeMachine() {
       {eventsApi.loading && <Loading text="Memuat kejadian…" />}
       {eventsApi.error && <ErrorState message={eventsApi.error} onRetry={eventsApi.reload} />}
 
-      <section className="card">
+      <section className="card span-12">
         <h2>Pilih kejadian</h2>
         <div className="grid cols-3">
           {events.map((event) => (
             <button
               key={event.id}
               className="card"
+              aria-pressed={activeEvent?.id === event.id}
               onClick={() => setEventId(event.id)}
               style={{
                 textAlign: "left",
@@ -119,7 +120,7 @@ export default function TimeMachine() {
         </div>
       </section>
 
-      <div className="grid split" style={{ marginTop: 16 }}>
+      <div className="workspace-grid replay-workspace span-12">
         <section className="card">
           <h2>Pengaturan</h2>
           <div style={{ display: "grid", gap: 14 }}>
@@ -132,6 +133,7 @@ export default function TimeMachine() {
                   <button
                     key={option}
                     className={windowSize === option ? "on" : ""}
+                    aria-pressed={windowSize === option}
                     onClick={() => setWindowSize(option)}
                   >
                     {option} hari
@@ -148,6 +150,7 @@ export default function TimeMachine() {
                   <button
                     key={option}
                     className={threshold === option ? "on" : ""}
+                    aria-pressed={threshold === option}
                     onClick={() => setThreshold(option)}
                   >
                     {option}%
@@ -164,6 +167,7 @@ export default function TimeMachine() {
                   <button
                     key={option}
                     className={speed === option ? "on" : ""}
+                    aria-pressed={speed === option}
                     onClick={() => setSpeed(option)}
                   >
                     {option}×
@@ -244,7 +248,7 @@ export default function TimeMachine() {
       {replayApi.error && <ErrorState message={replayApi.error} onRetry={replayApi.reload} />}
 
       {rows.length > 0 && (
-        <section className="card" style={{ marginTop: 16 }}>
+        <section className="card span-12">
           <h2>Grafik kegempaan (bagian terang = sudah diputar)</h2>
           <StackedBarChart rows={rows} types={Object.keys(
             rows.reduce((acc, row) => ({ ...acc, ...row.by_type }), {})
@@ -253,7 +257,7 @@ export default function TimeMachine() {
       )}
 
       {chartSeries.length > 0 && (
-        <section className="card" style={{ marginTop: 16 }}>
+        <section className="card span-12">
           <h2>Kemiripan berjalan</h2>
           <LineChart series={chartSeries} />
           <div className="small" style={{ marginTop: 6 }}>
@@ -264,7 +268,7 @@ export default function TimeMachine() {
       )}
 
       {activeEvent && (
-        <section className="card" style={{ marginTop: 16 }}>
+        <section className="card span-12">
           <h2>Perbandingan garis waktu</h2>
           <dl className="kv">
             <dt>Kejadian</dt>

@@ -37,6 +37,7 @@ export default function Laporan() {
   const [quakeType, setQuakeType] = useState("");
   const [open, setOpen] = useState(null);
   const [copied, setCopied] = useState(null);
+  const [copyError, setCopyError] = useState("");
   const typesApi = useApi(`/api/series?code=${code}&days=400`);
 
   useEffect(() => {
@@ -74,9 +75,11 @@ export default function Laporan() {
     try {
       await navigator.clipboard.writeText(notice);
       setCopied(notice);
+      setCopyError("");
       setTimeout(() => setCopied(null), 1500);
     } catch {
       setCopied(null);
+      setCopyError("Nomor laporan tidak dapat disalin. Periksa izin clipboard peramban.");
     }
   };
 
@@ -89,15 +92,15 @@ export default function Laporan() {
 
   return (
     <>
-      <div className="page-head">
-        <h1>Laporan aktivitas (VAR)</h1>
+      <div className="page-intro span-12">
+        <h2>Telusuri sumber data aktivitas</h2>
         <p>
           Arsip <Term term="VAR" /> dari MAGMA, sudah diparse menjadi jenis gempa
           terstruktur. Telusuri sumber angka yang dipakai modul lain.
         </p>
       </div>
 
-      <section className="card filter-bar">
+      <section className="card filter-bar span-12">
         <div className="filter-field grow">
           <label htmlFor="var-search">Cari laporan</label>
           <input
@@ -163,7 +166,7 @@ export default function Laporan() {
         </div>
       </section>
 
-      <section className="card" style={{ marginTop: 16 }}>
+      <section className="card report-table-card span-12">
         <div className="result-head">
           <h2 style={{ margin: 0 }}>Daftar laporan</h2>
           <span className="small">
@@ -173,6 +176,9 @@ export default function Laporan() {
 
         {loading && <Loading text="Memuat laporan…" />}
         {error && <ErrorState message={error} onRetry={reload} />}
+        <div className="action-status" role="status" aria-live="polite">
+          {copied ? `Nomor ${copied} berhasil disalin.` : copyError}
+        </div>
         {!loading && !error && items.length === 0 && (
           <Empty text="Tidak ada laporan yang cocok dengan filter. Coba ubah kata kunci atau rentang tanggal." />
         )}

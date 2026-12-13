@@ -59,6 +59,34 @@ export const KRB_COLORS = {
   3: "#DC2626",
 };
 
+// Warna tetap per jenis gempa agar makna tidak berubah saat urutan data berubah.
+const QUAKE_COLORS = {
+  "Gempa Vulkanik Dangkal": "#E8571F",
+  "Gempa Vulkanik Dalam": "#0E5C67",
+  "Gempa Fase Banyak": "#217A66",
+  "Gempa Guguran": "#9A6A22",
+  "Gempa Hembusan": "#58708F",
+  "Gempa Tektonik Lokal": "#38566F",
+  "Gempa Tektonik Jauh": "#738095",
+  "Gempa Low Frequency": "#6D7250",
+  "Gempa Hybrid/Fase Banyak": "#317B80",
+  Tremor: "#B8400F",
+};
+
+const QUAKE_FALLBACK = ["#0E5C67", "#217A66", "#58708F", "#9A6A22", "#38566F", "#6D7250"];
+
+export function quakeColor(name = "") {
+  if (QUAKE_COLORS[name]) return QUAKE_COLORS[name];
+  const normalized = name.toLowerCase();
+  const known = Object.keys(QUAKE_COLORS).find((key) => {
+    const candidate = key.toLowerCase();
+    return normalized.includes(candidate) || candidate.includes(normalized);
+  });
+  if (known) return QUAKE_COLORS[known];
+  const hash = [...name].reduce((total, char) => total + char.charCodeAt(0), 0);
+  return QUAKE_FALLBACK[hash % QUAKE_FALLBACK.length];
+}
+
 export function fmtDate(iso, opts = { day: "numeric", month: "long", year: "numeric" }) {
   if (!iso) return "-";
   const value = iso.length === 10 ? iso + "T00:00:00" : iso;

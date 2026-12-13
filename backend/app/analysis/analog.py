@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 import numpy as np
-from dtaidistance import dtw_ndim
+from dtaidistance import dtw, dtw_ndim
 from sqlalchemy.orm import Session
 
 from .series import DailySeries, build_daily_series
@@ -29,6 +29,7 @@ MAX_WINDOW = 96
 DEFAULT_WINDOW = 14
 DEFAULT_HORIZON = 14
 MIN_HISTORY = 40
+_HAS_FAST_DTW = dtw.dtw_cc is not None
 
 
 @dataclass
@@ -69,7 +70,11 @@ def _distance(a: np.ndarray, b: np.ndarray) -> float:
     """DTW multivariat pada data yang sudah dinormalisasi (bentuk: dim x panjang)."""
     if a.shape[1] < 2 or b.shape[1] < 2:
         return float(np.abs(a - b).mean() * a.shape[1])
-    return float(dtw_ndim.distance_fast(a.astype(np.float64), b.astype(np.float64)))
+    a64 = a.astype(np.float64)
+    b64 = b.astype(np.float64)
+    if _HAS_FAST_DTW:
+        return float(dtw_ndim.distance_fast(a64, b64))
+    return float(dtw_ndim.distance(a64, b64))
 
 
 def _level_changes(
