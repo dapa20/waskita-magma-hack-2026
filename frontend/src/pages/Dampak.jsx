@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useVolcano } from "../App.jsx";
 import { fmtDate, fmtNumber, useApi } from "../api.js";
+import MapView from "../components/MapView.jsx";
 import { ErrorState, Loading } from "../components/State.jsx";
 import Term from "../components/Term.jsx";
 
@@ -24,11 +25,15 @@ const LAYERS = [
 export default function Dampak() {
   const { code } = useVolcano();
   const { data, loading, error, reload } = useApi(`/api/exposure?code=${code}`);
+  const impact = useApi(`/api/impact?code=${code}`);
   const [frameKey, setFrameKey] = useState(0);
+  const [mapMode, setMapMode] = useState("gee");
   const [expanded, setExpanded] = useState(false);
   const mapRef = useRef(null);
 
   const snap = data?.snapshot;
+  const kecamatan = impact.data?.meta?.all_kecamatan || [];
+  const summit = impact.data?.meta?.summit;
 
   const metrics = snap
     ? [
@@ -60,43 +65,86 @@ export default function Dampak() {
             </span>
           </div>
           <div className="map-actions">
-            <button
-              className="btn ghost"
-              type="button"
-              onClick={() => setFrameKey((value) => value + 1)}
-            >
-              Muat ulang
-            </button>
-            <button className="btn ghost" type="button" onClick={toggleFullscreen}>
-              Layar penuh
-            </button>
+            <div className="seg" role="tablist" aria-label="Mode tampilan peta">
+              <button
+                type="button"
+                className={mapMode === "gee" ? "on" : ""}
+                aria-pressed={mapMode === "gee"}
+                onClick={() => setMapMode("gee")}
+              >
+                WebGIS GEE
+              </button>
+              <button
+                type="button"
+                className={mapMode === "schematic" ? "on" : ""}
+                aria-pressed={mapMode === "schematic"}
+                onClick={() => setMapMode("schematic")}
+              >
+                Peta Skematik
+              </button>
+            </div>
+            {mapMode === "gee" && (
+              <>
+                <button
+                  className="btn ghost"
+                  type="button"
+                  onClick={() => setFrameKey((value) => value + 1)}
+                >
+                  Muat ulang
+                </button>
+                <button className="btn ghost" type="button" onClick={toggleFullscreen}>
+                  Layar penuh
+                </button>
+              </>
+            )}
             <a className="btn primary" href={GEE_URL} target="_blank" rel="noreferrer">
               Buka WebGIS
             </a>
           </div>
         </div>
 
-        <div className="map-stage" ref={mapRef}>
-          <iframe
-            key={frameKey}
-            src={GEE_URL}
-            title="Peta paparan KRB Merapi (WebGIS Earth Engine)"
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            allow="fullscreen"
-          />
-          <div className="map-legend" aria-label="Legenda zona KRB">
-            <span className="map-legend-title">
-              Zona <Term term="KRB" />
-            </span>
-            {KRB_LEGEND.map((item) => (
-              <span className="map-legend-item" key={item.label}>
-                <span className="map-legend-swatch" style={{ background: item.color }} />
-                {item.label}
+        {mapMode === "gee" ? (
+          <>
+            <div className="map-stage" ref={mapRef}>
+              <iframe
+                key={frameKey}
+                src={GEE_URL}
+                title="Peta paparan KRB Merapi (WebGIS Earth Engine)"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                allow="fullscreen"
+              />
+            </div>
+            <div className="map-legend-bar" aria-label="Legenda zona KRB">
+              <span className="map-legend-title">
+                Zona <Term term="KRB" />:
               </span>
-            ))}
+              {KRB_LEGEND.map((item) => (
+                <span className="map-legend-item" key={item.label}>
+                  <span className="map-legend-swatch" style={{ background: item.color }} />
+                  {item.label}
+                </span>
+              ))}
+              <span className="small" style={{ marginLeft: "auto" }}>
+                Peta GEE tampil penuh tanpa tertutup legenda aplikasi.
+              </span>
+            </div>
+          </>
+        ) : (
+          <div style={{ padding: 16 }}>
+            {impact.loading && <Loading text="Memuat peta skematik..." />}
+            {impact.error && <ErrorState message={impact.error} onRetry={impact.reload} />}
+            {kecamatan.length > 0 && (
+              <MapView
+                kecamatan={kecamatan}
+                summit={summit}
+                krbMin={1}
+                radiusKm={impact.data?.radius_km}
+                height={480}
+              />
+            )}
           </div>
-        </div>
+        )}
 
         <p className="small" style={{ margin: "10px 0 0" }}>
           Peta membutuhkan koneksi internet. Bila tidak tampil, buka{" "}
