@@ -1,8 +1,16 @@
 ﻿import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { NavLink, Route, Routes, Link } from "react-router-dom";
-import { useApi } from "./api.js";
+import { NavLink, Route, Routes, Link, useLocation } from "react-router-dom";
+import { dataAge, fmtAge, useApi } from "./api.js";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import Logo from "./components/Logo.jsx";
+import {
+  IconOverview,
+  IconAnalog,
+  IconMap,
+  IconReport,
+  IconClock,
+  IconArchive,
+} from "./components/Icons.jsx";
 import Landing from "./pages/Landing.jsx";
 import Ringkasan from "./pages/Ringkasan.jsx";
 import Analog from "./pages/Analog.jsx";
@@ -22,27 +30,33 @@ export function useVolcano() {
 }
 
 const NAV = [
-  { to: "/ringkasan", label: "Ringkasan" },
-  { to: "/analog", label: "Analog Engine" },
-  { to: "/dampak", label: "Impact Simulator" },
-  { to: "/sitrep", label: "Auto-SitRep" },
-  { to: "/timemachine", label: "Time Machine" },
-  { to: "/laporan", label: "Laporan" },
+  { to: "/ringkasan", label: "Ringkasan", icon: IconOverview },
+  { to: "/analog", label: "Analog Engine", icon: IconAnalog },
+  { to: "/dampak", label: "Impact Simulator", icon: IconMap },
+  { to: "/sitrep", label: "Auto-SitRep", icon: IconReport },
+  { to: "/timemachine", label: "Time Machine", icon: IconClock },
+  { to: "/laporan", label: "Laporan", icon: IconArchive },
 ];
 
+const TITLES = {
+  "/": { title: "WASKITA", sub: "Pendukung keputusan gunung api" },
+  "/ringkasan": { title: "Ringkasan", sub: "Kondisi terkini gunung api" },
+  "/analog": { title: "Analog Engine", sub: "Pembanding historis DTW" },
+  "/dampak": { title: "Impact Simulator", sub: "Peta paparan KRB" },
+  "/sitrep": { title: "Auto-SitRep", sub: "Draf laporan situasi" },
+  "/timemachine": { title: "Time Machine", sub: "Putar ulang kejadian" },
+  "/laporan": { title: "Laporan", sub: "Arsip VAR" },
+};
+
+const DEFAULT_TITLE = { title: "WASKITA", sub: "Pendukung keputusan gunung api" };
+
 export default function App() {
-  const [theme, setTheme] = useState(
-    () => localStorage.getItem("waskita-theme") || "light"
-  );
   const [code, setCode] = useState(
     () => localStorage.getItem("waskita-volcano") || "MER"
   );
   const { data: volcanoData } = useApi("/api/volcanoes");
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("waskita-theme", theme);
-  }, [theme]);
+  const { data: summaryData } = useApi(`/api/summary?code=${code}`);
+  const location = useLocation();
 
   useEffect(() => {
     localStorage.setItem("waskita-volcano", code);
@@ -54,27 +68,52 @@ export default function App() {
     [code, volcanoes]
   );
 
+  const meta = TITLES[location.pathname] || DEFAULT_TITLE;
+  const age = dataAge(summaryData?.attribution?.data_updated_at);
+  const chipClass =
+    "chip" +
+    (age
+      ? age.level === "stale"
+        ? " stale"
+        : age.level === "aging"
+        ? " aging"
+        : " ok"
+      : "");
+
   return (
     <VolcanoContext.Provider value={contextValue}>
       <div className="app">
-        <header className="topbar">
-          <div className="topbar-inner">
-            <Link to="/" className="brand" aria-label="WASKITA, ke halaman utama">
-              <Logo />
-            </Link>
-            <nav className="nav">
-              {NAV.map((item) => (
+        <aside className="rail">
+          <Link to="/" className="rail-logo" aria-label="WASKITA, ke halaman utama">
+            <Logo size={34} withText={false} />
+          </Link>
+          <nav className="rail-nav" aria-label="Navigasi utama">
+            {NAV.map((item) => {
+              const Icon = item.icon;
+              return (
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  end={item.end}
                   className={({ isActive }) => (isActive ? "active" : "")}
+                  aria-label={item.label}
+                  title={item.label}
                 >
-                  {item.label}
+                  <Icon />
                 </NavLink>
-              ))}
-            </nav>
-            <div className="topbar-actions">
+              );
+            })}
+          </nav>
+          <span className="rail-spacer" aria-hidden="true" />
+          <span className="rail-foot">MAGMA · PVMBG</span>
+        </aside>
+
+        <div className="app-shell">
+          <header className="appbar">
+            <div className="appbar-titles">
+              <h1 className="appbar-title">{meta.title}</h1>
+              <span className="appbar-sub">{meta.sub}</span>
+            </div>
+            <div className="appbar-actions">
               {volcanoes.length > 0 && (
                 <select
                   value={code}
@@ -88,55 +127,43 @@ export default function App() {
                   ))}
                 </select>
               )}
-              <button
-                className="icon-btn"
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                title={theme === "dark" ? "Mode terang" : "Mode gelap"}
-                aria-label="Ubah tema"
-              >
-                {theme === "dark" ? (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="4.5" />
-                    <path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
-                  </svg>
-                ) : (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z" />
-                  </svg>
-                )}
-              </button>
+              {age && (
+                <span className={chipClass} title="Umur data terakhir">
+                  Data {fmtAge(age.hours)}
+                </span>
+              )}
             </div>
-          </div>
-        </header>
+          </header>
 
-        <main className="page">
-          <ErrorBoundary>
-            <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="/ringkasan" element={<Ringkasan />} />
-            <Route path="/analog" element={<Analog />} />
-            <Route path="/dampak" element={<Dampak />} />
-            <Route path="/sitrep" element={<Sitrep />} />
-            <Route path="/timemachine" element={<TimeMachine />} />
-            <Route path="/laporan" element={<Laporan />} />
-            <Route path="*" element={<Ringkasan />} />
-            </Routes>
-          </ErrorBoundary>
-        </main>
+          <main className="content">
+            <ErrorBoundary>
+              <Routes>
+                <Route path="/" element={<Landing />} />
+                <Route path="/ringkasan" element={<Ringkasan />} />
+                <Route path="/analog" element={<Analog />} />
+                <Route path="/dampak" element={<Dampak />} />
+                <Route path="/sitrep" element={<Sitrep />} />
+                <Route path="/timemachine" element={<TimeMachine />} />
+                <Route path="/laporan" element={<Laporan />} />
+                <Route path="*" element={<Ringkasan />} />
+              </Routes>
+            </ErrorBoundary>
+          </main>
 
-        <footer className="footer">
-          <div className="footer-inner">
-            <span>
-              Sumber data: <strong>MAGMA Indonesia, PVMBG</strong> · Aplikasi ini
-              <strong> bukan</strong> kanal peringatan resmi PVMBG. Selalu ikuti
-              informasi resmi Badan Geologi.
-            </span>
-            <span>
-              WASKITA · MAGMA API Hackathon 2026 · Alat bantu analisis, bukan alat
-              prediksi letusan.
-            </span>
-          </div>
-        </footer>
+          <footer className="footer">
+            <div className="footer-inner">
+              <span>
+                Sumber data: <strong>MAGMA Indonesia, PVMBG</strong> · Aplikasi ini
+                <strong> bukan</strong> kanal peringatan resmi PVMBG. Selalu ikuti
+                informasi resmi Badan Geologi.
+              </span>
+              <span>
+                WASKITA · MAGMA API Hackathon 2026 · Alat bantu analisis, bukan alat
+                prediksi letusan.
+              </span>
+            </div>
+          </footer>
+        </div>
       </div>
     </VolcanoContext.Provider>
   );

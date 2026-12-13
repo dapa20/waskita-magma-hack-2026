@@ -11,6 +11,7 @@ export default function MapView({
   krbMin = 2,
   radiusKm = null,
   height = 380,
+  compact = false,
 }) {
   const width = 640;
   const center = summit || { lat: -7.5407, lon: 110.4461 };
@@ -127,7 +128,7 @@ export default function MapView({
                   {(item.population || 0).toLocaleString("id-ID")} jiwa
                 </title>
               </circle>
-              {isAffected && (
+              {isAffected && !compact && (
                 <text
                   x={toX(item.dx) + r + 3}
                   y={toY(item.dy) + 3.5}
@@ -165,7 +166,10 @@ export default function MapView({
         </g>
       </svg>
 
-      <div className="small" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 8 }}>
+      <div
+        className="small"
+        style={{ display: "flex", gap: compact ? 10 : 14, flexWrap: "wrap", marginTop: 8 }}
+      >
         <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
           <span style={{ width: 9, height: 9, borderRadius: 9, background: KRB_COLORS[3] }} />
           KRB III
@@ -178,14 +182,18 @@ export default function MapView({
           <span style={{ width: 9, height: 9, borderRadius: 9, background: KRB_COLORS[1] }} />
           KRB I
         </span>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-          <span style={{ width: 9, height: 9, borderRadius: 9, background: "#8A94A6" }} />
-          luar KRB
-        </span>
-        <span>Ukuran titik mengikuti jumlah penduduk. Peta skematik, bukan basemap topografi.</span>
+        {!compact && (
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+            <span style={{ width: 9, height: 9, borderRadius: 9, background: "#8A94A6" }} />
+            luar KRB
+          </span>
+        )}
+        {!compact && (
+          <span>Ukuran titik mengikuti jumlah penduduk. Peta skematik, bukan basemap topografi.</span>
+        )}
       </div>
 
-      {affected.length > 0 && (
+      {!compact && affected.length > 0 && (
         <div className="small" style={{ marginTop: 6 }}>
           Zona aktif: {affected.map((item) => item.name).join(", ")}
         </div>

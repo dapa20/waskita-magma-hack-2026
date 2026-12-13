@@ -495,3 +495,6 @@ Sebuah item boleh `[x]` hanya jika:
 | 12 Des 2026 | L3 | Filter jenis gempa di Laporan (backend + UI) |
 | 13 Des 2026 | I1–I8 | WebGIS Earth Engine di `/dampak` (embed, CSP, snapshot `/api/exposure`, caveat, ekspor, label) |
 | 13 Des 2026 | — | Restyle palet seluruh aplikasi (Dribbble: olive/sage/merah, light + dark) |
+| 13 Des 2026 | W1 | App shell baru: rail ikon + appbar + content grid 12 kolom, light-only, hapus toggle tema |
+| 13 Des 2026 | W2 | Ringkasan ditata ulang (4 stat card, grid asimetris, peta ringkas); Landing hero + strip KPI |
+| 13 Des 2026 | W3 | /dampak: peta full-bleed 560px, legenda KRB mengapung, layar penuh, layer collapsible |

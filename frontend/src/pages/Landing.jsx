@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useVolcano } from "../App.jsx";
-import { LEVEL_COLORS, fmtNumber, useApi } from "../api.js";
+import { LEVEL_COLORS, fmtNumber, noticeTime, useApi } from "../api.js";
 import Logo from "../components/Logo.jsx";
 
 const MODULES = [
@@ -26,6 +26,14 @@ const MODULES = [
   },
 ];
 
+function completenessPct(notice) {
+  if (!notice || notice.length < 12) return null;
+  const hh = Number(notice.slice(8, 10));
+  const mm = Number(notice.slice(10, 12));
+  if (Number.isNaN(hh) || Number.isNaN(mm)) return null;
+  return Math.round((Math.min(24, hh + mm / 60) / 24) * 100);
+}
+
 export default function Landing() {
   const { code } = useVolcano();
   const summary = useApi(`/api/summary?code=${code}`);
@@ -34,14 +42,36 @@ export default function Landing() {
   const s = summary.data;
   const level = s?.volcano?.level;
   const top = analog.data?.matches?.[0];
+  const pct = completenessPct(s?.seismic_last_24h?.noticenumber);
+
+  const kpis = [
+    {
+      label: "Tingkat aktivitas",
+      value: s?.volcano?.level_label || "-",
+      meta: s?.volcano?.since_date ? "sesuai MAGMA" : "memuat",
+    },
+    {
+      label: "Gempa 24 jam",
+      value: fmtNumber(s?.seismic_last_24h?.total),
+      meta: `laporan ${noticeTime(s?.seismic_last_24h?.noticenumber)}`,
+    },
+    {
+      label: "Kelengkapan data",
+      value: pct === null ? "-" : `${pct}%`,
+      meta: "cakupan 24 jam",
+    },
+    {
+      label: "Analog teratas",
+      value: top ? `${top.similarity}%` : "-",
+      meta: "kemiripan pola",
+    },
+  ];
 
   return (
     <div className="landing">
       <section className="hero">
         <div className="hero-copy">
-          <h1>
-            Belajar dari letusan masa lalu untuk menyelamatkan hari ini.
-          </h1>
+          <h1>Belajar dari letusan masa lalu untuk menyelamatkan hari ini.</h1>
           <p className="hero-lead">
             WASKITA membuat riwayat gunung api dapat diingat oleh sistem. Petugas
             melihat kejadian masa lalu yang polanya paling mirip kondisi hari ini,
@@ -66,7 +96,7 @@ export default function Landing() {
             <span className="small">Kondisi terkini</span>
             <span className="small">{s?.volcano?.name || code}</span>
           </div>
-          {summary.loading && <div className="skeleton">Memuat kondisi…</div>}
+          {summary.loading && <div className="skeleton">Memuat kondisi...</div>}
           {summary.error && <div className="small">{summary.error}</div>}
           {s && (
             <>
@@ -78,14 +108,23 @@ export default function Landing() {
                 <dt>Gempa 24 jam</dt>
                 <dd>{fmtNumber(s?.seismic_last_24h?.total)} kejadian</dd>
                 <dt>Analog teratas</dt>
-                <dd>{top ? `${top.similarity}% kemiripan` : analog.loading ? "menghitung…" : "-"}</dd>
+                <dd>{top ? `${top.similarity}% kemiripan` : analog.loading ? "menghitung" : "-"}</dd>
+                <dt>Sumber</dt>
+                <dd>{s?.attribution?.source}</dd>
               </dl>
-              <div className="small" style={{ marginTop: 8 }}>
-                Sumber: {s?.attribution?.source}
-              </div>
             </>
           )}
         </aside>
+      </section>
+
+      <section className="kpi-strip" aria-label="Indikator utama">
+        {kpis.map((item) => (
+          <div className="kpi" key={item.label}>
+            <span className="stat-label">{item.label}</span>
+            <b>{item.value}</b>
+            <span className="stat-meta">{item.meta}</span>
+          </div>
+        ))}
       </section>
 
       <section id="modul" className="modules" aria-label="Empat modul WASKITA">
@@ -95,7 +134,7 @@ export default function Landing() {
             <Link key={item.to} to={item.to} className="module-row">
               <span className="module-name">{item.name}</span>
               <span className="module-text">{item.text}</span>
-              <span className="module-go" aria-hidden="true">Buka</span>
+              <span className="module-go">Buka</span>
             </Link>
           ))}
         </div>
