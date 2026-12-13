@@ -14,7 +14,9 @@ Dashboard pendukung keputusan gunung api berbasis **MAGMA Open API v2 (PVMBG)**.
 | M2 | Analog Engine (DTW), Impact Simulator, Auto-SitRep, UI React 5 halaman | **Selesai** |
 | M2c | Time Machine: putar ulang kejadian masa lalu tanpa kebocoran masa depan | **Selesai** |
 | M3 | Hardening + audit dependensi | **Selesai** |
-| M3b | Video demo + deploy | Belum |
+| M3b | Video demo + deploy (Vercel + Neon) | **Selesai** |
+
+Live Demo: <https://waskita-magma-hack-2026.vercel.app/>
 
 Data: **5.251 VAR Merapi** (2024-01-01 s/d 2026-12-11), **15.067 baris seri gempa**
 hasil parsing, 13 jenis gempa, riwayat level aktivitas, dan 22 kecamatan yang sudah
@@ -26,6 +28,11 @@ diperkaya zona KRB resmi dari endpoint publik `my-location`.
 waskita/
 ├─ run.ps1                      # satu perintah: DB + API + UI
 ├─ docker-compose.yml           # PostGIS 16-3.4 (host port 5433) + backend
+├─ Dockerfile                   # container build (FastAPI + frontend/dist)
+├─ vercel.json                  # routing Vercel (frontend + /api serverless)
+├─ requirements.txt             # dependensi runtime Python (root)
+├─ api/
+│  └─ index.py                  # entrypoint FastAPI untuk Vercel Serverless
 ├─ .env                         # kredensial (gitignored) — JANGAN commit
 ├─ .env.example                 # template konfigurasi
 ├─ data/
@@ -34,6 +41,7 @@ waskita/
 │  └─ kecamatan_merapi.json     # centroid + penduduk + zona KRB
 ├─ backend/
 │  ├─ requirements.txt
+│  ├─ scripts/prepare_geo.py    # optimasi GeoJSON mentah -> frontend/public/geo/
 │  ├─ tests/test_parser.py      # 16 unit test parser
 │  ├─ tests/test_security.py    # 8 unit test keamanan
 │  └─ app/
@@ -52,9 +60,10 @@ waskita/
 │     ├─ security.py            # header, rate limit, validasi kode
 │     └─ static/index.html      # dashboard cadangan (bila frontend belum dibangun)
 ├─ frontend/                    # React + Vite
+│  ├─ public/geo/               # 12 layer GeoJSON teroptimasi (KRB, admin, OSM)
 │  └─ src/
-│     ├─ pages/{Ringkasan,Analog,Dampak,Sitrep,Laporan}.jsx
-│     └─ components/{StackedBarChart,LineChart,MapView}.jsx
+│     ├─ pages/{Landing,Ringkasan,Analog,Dampak,Sitrep,TimeMachine,Laporan}.jsx
+│     └─ components/{StackedBarChart,LineChart,MapView,Logo,Icons}.jsx
 └─ docs/api-usage.md
 ```
 
