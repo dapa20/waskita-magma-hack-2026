@@ -53,7 +53,11 @@ ATTRIBUTION = {
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    create_all()
+    try:
+        create_all()
+    except Exception as exc:
+        import logging
+        logging.getLogger("waskita").warning("create_all() dilewati saat startup: %s", exc)
     yield
 
 

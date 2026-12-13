@@ -8,7 +8,9 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +29,22 @@ class Settings(BaseSettings):
     magma_secret_key: str = ""
 
     database_url: str = "postgresql+psycopg://waskita:waskita@localhost:5432/waskita"
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_database_url(cls, v: str) -> str:
+        if not isinstance(v, str):
+            return v
+        url = v.strip()
+        if url.startswith("postgres://"):
+            url = "postgresql+psycopg://" + url[len("postgres://") :]
+        elif url.startswith("postgresql://"):
+            url = "postgresql+psycopg://" + url[len("postgresql://") :]
+        parts = urlsplit(url)
+        if parts.query:
+            filtered = [(k, val) for k, val in parse_qsl(parts.query, keep_blank_values=True) if k != "channel_binding"]
+            url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(filtered), parts.fragment))
+        return url
 
     volcano_code: str = "MER"
     refresh_minutes: int = 30
